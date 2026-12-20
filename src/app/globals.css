@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+/* =====================================================================
+   TRESORSPIRITUEL — thème
+   Vert foncé (primaire) · Or (secondaire) · Blanc · Gris clair chaud
+   ===================================================================== */
+@theme {
+  --color-forest-950: #05201a;
+  --color-forest-900: #072b22;
+  --color-forest-800: #0b3b2e;
+  --color-forest-700: #145c46;
+  --color-forest-600: #1d7a5d;
+  --color-forest-100: #dfece6;
+
+  --color-gold-700: #9a7b16;
+  --color-gold-600: #c9a227;
+  --color-gold-500: #d9b648;
+  --color-gold-300: #e7ce7a;
+  --color-gold-100: #f6ecd0;
+
+  --color-sand-50: #fafaf8;
+  --color-sand-100: #f4f5f3;
+  --color-sand-200: #e8eae6;
+  --color-sand-300: #d8dcd6;
+
+  --color-ink-900: #12211c;
+  --color-ink-700: #2f3f39;
+  --color-ink-500: #5b6b64;
+  --color-ink-300: #8b978f;
+
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Archivo", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --shadow-lift: 0 18px 40px -24px rgba(7, 43, 34, 0.45);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-sand-50);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    font-feature-settings: "kern" 1, "liga" 1;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background: var(--color-gold-300);
+    color: var(--color-forest-900);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold-600);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  /* Petites capitales espacées : la signature typographique du site */
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .rule-gold {
+    background-image: linear-gradient(
+      90deg,
+      var(--color-gold-600),
+      rgba(201, 162, 39, 0)
+    );
+  }
+
+  /* Grain très léger appliqué derrière les bannières */
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.16;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/></filter><rect width='120' height='120' filter='url(%23n)' opacity='0.55'/></svg>");
+  }
+
+  .prose-ts p {
+    margin-bottom: 1.15rem;
+    line-height: 1.85;
+    color: var(--color-ink-700);
+  }
+
+  .prose-ts h2 {
+    font-size: 1.6rem;
+    margin: 2.2rem 0 0.9rem;
+    color: var(--color-forest-800);
+  }
+
+  .prose-ts ul,
+  .prose-ts ol {
+    margin: 0 0 1.25rem 1.25rem;
+    line-height: 1.85;
+    color: var(--color-ink-700);
+  }
+
+  .prose-ts ul {
+    list-style: disc;
+  }
+
+  .prose-ts ol {
+    list-style: decimal;
+  }
+
+  .prose-ts li {
+    margin-bottom: 0.5rem;
+  }
+
+  .prose-ts a {
+    color: var(--color-forest-700);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .prose-ts strong {
+    color: var(--color-forest-800);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
