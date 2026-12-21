@@ -1,16 +1,14 @@
+import Image from "next/image";
 import Link from "next/link";
 
-/**
- * Marque TRESORSPIRITUEL — arche (mihrab) inscrite dans un octogone,
- * filet or. Lisible jusqu'à 16px, monochrome-compatible.
- */
+/** Ancienne marque conservée, au cas où d'autres composants l'importent. */
 export function Mark({ className = "h-9 w-9" }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 64 64"
       className={className}
       role="img"
-      aria-label="TRESORSPIRITUEL"
+      aria-label="Trésor Spirituel"
       fill="none"
     >
       <path
@@ -30,24 +28,17 @@ export function Mark({ className = "h-9 w-9" }: { className?: string }) {
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/" className="group flex items-center gap-3" aria-label="TRESORSPIRITUEL, accueil">
-      <span className="text-gold-600 transition-transform duration-300 group-hover:-translate-y-0.5">
-        <Mark className={compact ? "h-8 w-8" : "h-10 w-10"} />
-      </span>
-      <span className="flex flex-col leading-none">
-        <span
-          className={`font-display font-semibold tracking-tight text-forest-800 ${
-            compact ? "text-xl" : "text-2xl"
-          }`}
-        >
-          Tresor<span className="text-gold-700">spirituel</span>
-        </span>
-        {!compact && (
-          <span className="eyebrow mt-1 text-[0.6rem] text-ink-500">
-            Le savoir spirituel à la portée de tous
-          </span>
-        )}
-      </span>
+    <Link href="/" className="group flex items-center" aria-label="Trésor Spirituel, accueil">
+      <Image
+        src="/logo.png"
+        alt="Trésor Spirituel"
+        width={1536}
+        height={1024}
+        priority
+        className={`w-auto transition-transform duration-300 group-hover:-translate-y-0.5 ${
+          compact ? "h-12" : "h-16"
+        }`}
+      />
     </Link>
   );
 }
