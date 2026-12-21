@@ -160,3 +160,9 @@ body::before {
   opacity: 0.07; 
   mix-blend-mode: multiply; 
 } 
+
+footer { 
+  background-image: linear-gradient(rgba(4, 15, 82, 0.78), rgba(4, 15, 82, 0.78)), url("/calligraphie-banniere.jpg"); 
+  background-size: cover; 
+  background-position: center; 
+} 
