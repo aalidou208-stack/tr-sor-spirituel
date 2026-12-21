@@ -11,7 +11,7 @@ function driveId(url?: string | null): string | null {
   return m ? m[1] : null;
 }
 
-const driveStream = (id: string) => `https://drive.google.com/uc?export=download&id=${id}`;
+const driveStream = (id: string) => `/api/drive/stream/${id}`;
 const drivePreview = (id: string) => `https://drive.google.com/file/d/${id}/preview`;
 
 function EmptyState({ label, message }: { label: string; message: string }) {
@@ -159,7 +159,7 @@ export function AudioPlayer({ url, title }: { url?: string | null; title: string
       <p className="eyebrow mb-3 text-[0.6rem] text-gold-700">Écouter · {title}</p>
       <audio
         controls
-        preload="none"
+        preload="metadata"
         className="w-full"
         src={drive ? driveStream(drive) : url}
         onError={drive ? () => setDriveFailed(true) : undefined}
