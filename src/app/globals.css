@@ -148,3 +148,15 @@
     transition-duration: 0.001ms !important;
   }
 }
+body::before { 
+  content: ""; 
+  position: fixed; 
+  inset: 0; 
+  z-index: -1; 
+  pointer-events: none; 
+  background-image: url("/calligraphie.png"); 
+  background-repeat: repeat; 
+  background-size: 340px auto; 
+  opacity: 0.08; 
+  mix-blend-mode: multiply; 
+} 
