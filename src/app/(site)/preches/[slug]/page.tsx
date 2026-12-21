@@ -108,7 +108,7 @@ export default async function SermonPage({ params }: { params: Promise<{ slug: s
 
       <div className="mx-auto grid max-w-none gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:py-14">
         <div className="min-w-0">
-          {isAudio ? <AudioPlayer url={sermon.audioUrl} title={sermon.title} /> : (
+          {isAudio ? <AudioPlayer url={sermon.audioUrl} title={sermon.title} poster={sermon.coverUrl} /> : (
             <VideoPlayer url={sermon.videoUrl} poster={sermon.coverUrl} title={sermon.title} />
           )}
 
@@ -126,7 +126,7 @@ export default async function SermonPage({ params }: { params: Promise<{ slug: s
 
           <div className="prose-ts mt-6 text-[1.02rem]">
             {(sermon.body || "").split(/\n{2,}/).filter(Boolean).map((p, i) => (
-              <p key={i}>{p}</p>
+              <p key={i}>{p.split(/\*\*([^*]+)\*\*/).map((t, j) => (j % 2 ? <strong key={j}>{t}</strong> : t))}</p>
             ))}
             {!sermon.body && <p className="text-ink-500">Description à compléter par l'administration.</p>}
           </div>

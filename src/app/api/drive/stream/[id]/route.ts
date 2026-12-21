@@ -1,5 +1,6 @@
 import { db } from "@/db";
-import { driveAccounts } from "@/db/schema";
+import { driveAccounts, media, sermons } from "@/db/schema";
+import { like, or } from "drizzle-orm";
 import { getAccessToken } from "@/lib/drive-token";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +27,16 @@ const PASS = ["content-type", "content-length", "content-range", "accept-ranges"
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
   if (!/^[\w-]{10,}$/.test(id)) return new Response("Identifiant invalide", { status: 400 });
+
+  // Seuls les fichiers enregistres dans le site sont diffuses.
+  const motif = "%" + id + "%";
+  const [preche] = await db
+    .select({ id: sermons.id })
+    .from(sermons)
+    .where(or(like(sermons.audioUrl, motif), like(sermons.videoUrl, motif), like(sermons.coverUrl, motif)))
+    .limit(1);
+  const [piece] = preche ? [preche] : await db.select({ id: media.id }).from(media).where(like(media.url, motif)).limit(1);
+  if (!piece) return new Response("Fichier introuvable", { status: 404 });
 
   const accounts = await db.select().from(driveAccounts);
   const range = req.headers.get("range");

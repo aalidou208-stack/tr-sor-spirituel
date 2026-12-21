@@ -14,6 +14,22 @@ function driveId(url?: string | null): string | null {
 const driveStream = (id: string) => `/api/drive/stream/${id}`;
 const drivePreview = (id: string) => `https://drive.google.com/file/d/${id}/preview`;
 
+/** Adresse affichable d'une image (les liens Drive passent par le site). */
+function imageSrc(url?: string | null): string | null {
+  const id = driveId(url);
+  return id ? driveStream(id) : url || null;
+}
+
+/** Image du preche, entiere (sans recadrage). */
+function Cover({ url, title }: { url?: string | null; title: string }) {
+  const src = imageSrc(url);
+  if (!src) return null;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt={title} className="mb-4 max-h-[70vh] w-full rounded-sm bg-forest-950 object-contain" />
+  );
+}
+
 function EmptyState({ label, message }: { label: string; message: string }) {
   return (
     <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-sm border border-dashed border-forest-700 bg-forest-900 p-8 text-center">
@@ -78,10 +94,11 @@ export function VideoPlayer({
 }) {
   const [driveFailed, setDriveFailed] = useState(false);
   const yt = youtubeId(url);
+  const image = imageSrc(poster);
   if (yt) {
     return (
       <Facade
-        poster={`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`}
+        poster={image || `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`}
         title={title}
         src={`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0`}
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -91,14 +108,14 @@ export function VideoPlayer({
   const drive = driveId(url);
   if (drive) {
     if (driveFailed) {
-      return <Facade poster={poster} title={title} src={drivePreview(drive)} allow="autoplay; fullscreen" />;
+      return <Facade poster={image} title={title} src={drivePreview(drive)} allow="autoplay; fullscreen" />;
     }
     return (
       <video
         controls
         playsInline
         preload="metadata"
-        poster={poster || undefined}
+        poster={image || undefined}
         src={driveStream(drive)}
         onError={() => setDriveFailed(true)}
         className="aspect-video w-full rounded-sm bg-black shadow-lift"
@@ -113,7 +130,7 @@ export function VideoPlayer({
         controls
         playsInline
         preload="metadata"
-        poster={poster || undefined}
+        poster={image || undefined}
         className="aspect-video w-full rounded-sm bg-black shadow-lift"
       >
         <source src={url} />
@@ -129,7 +146,15 @@ export function VideoPlayer({
   );
 }
 
-export function AudioPlayer({ url, title }: { url?: string | null; title: string }) {
+export function AudioPlayer({
+  url,
+  title,
+  poster,
+}: {
+  url?: string | null;
+  title: string;
+  poster?: string | null;
+}) {
   const [driveFailed, setDriveFailed] = useState(false);
   if (!url) {
     return (
@@ -143,6 +168,7 @@ export function AudioPlayer({ url, title }: { url?: string | null; title: string
   if (drive && driveFailed) {
     return (
       <div className="rounded-sm border border-sand-200 bg-white p-4 shadow-lift">
+        <Cover url={poster} title={title} />
         <p className="eyebrow mb-3 text-[0.6rem] text-gold-700">Écouter · {title}</p>
         <iframe
           src={drivePreview(drive)}
@@ -156,6 +182,7 @@ export function AudioPlayer({ url, title }: { url?: string | null; title: string
   }
   return (
     <div className="rounded-sm border border-sand-200 bg-white p-4 shadow-lift">
+      <Cover url={poster} title={title} />
       <p className="eyebrow mb-3 text-[0.6rem] text-gold-700">Écouter · {title}</p>
       <audio
         controls
