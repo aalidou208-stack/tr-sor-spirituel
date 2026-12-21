@@ -6,7 +6,7 @@ import { getSettings } from "@/lib/queries";
 export default async function SiteLayout({ children }: { children: ReactNode }) {
   const settings = await getSettings();
   return (
-    <div className="site-panel mx-auto flex min-h-screen max-w-[1600px] flex-col bg-sand-50 shadow-2xl">
+    <div className="site-panel mx-auto flex min-h-screen max-w-[1600px] flex-col px-2 pb-6 sm:px-4 lg:px-6">
       <a
         href="#contenu"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded focus:bg-forest-800 focus:px-4 focus:py-2 focus:text-white"
