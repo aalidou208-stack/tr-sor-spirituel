@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Shell } from "@/components/admin/Shell";
 import { Notice } from "@/components/admin/Notice";
+import { ArticleMediaAdmin } from "@/components/admin/ArticleMediaAdmin";
 import { saveArticleAction } from "@/lib/actions";
 import { requireAdminPage } from "@/lib/auth";
 import { db } from "@/db";
@@ -179,7 +180,7 @@ export default async function AdminArticleFormPage({
 
           <div className="rounded-sm border border-sand-200 bg-sand-100 p-5 text-[0.75rem] leading-relaxed text-ink-600">
             <p className="eyebrow mb-2 text-[0.55rem] text-gold-700">Pièces jointes</p>
-            Les photographies supplémentaires et les documents PDF de cet article s'ajoutent depuis{" "}
+            Les photos, audios et vidéos s'ajoutent en bas de cette page, après le premier enregistrement. Les documents PDF de cet article s'ajoutent depuis{" "}
             <Link href="/admin/medias" className="text-forest-700 underline">
               Médias &amp; galeries
             </Link>{" "}
@@ -202,6 +203,8 @@ export default async function AdminArticleFormPage({
           </div>
         </div>
       </form>
+
+      {article && <ArticleMediaAdmin articleId={article.id} />}
     </Shell>
   );
 }

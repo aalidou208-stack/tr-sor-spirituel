@@ -1,9 +1,10 @@
 ﻿import Link from "next/link";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { ArrowLeft, CalendarDays, FileText, FolderOpen } from "lucide-react";
 import { db } from "@/db";
 import { media } from "@/db/schema";
 import { ArticleCard, Reveal } from "@/components/site/Cards";
+import { ArticleMedia } from "@/components/site/ArticleMedia";
 import { CommentSection } from "@/components/site/CommentSection";
 import { Gallery } from "@/components/site/Gallery";
 import { SectionHeading } from "@/components/site/SectionHeading";
@@ -25,7 +26,7 @@ export async function ArticleView({
     db
       .select()
       .from(media)
-      .where(and(eq(media.articleId, article.id), eq(media.kind, "pdf")))
+      .where(eq(media.articleId, article.id))
       .orderBy(media.sortOrder, media.id),
     listGallery(article.section),
     getSettings(),
@@ -107,11 +108,13 @@ export async function ArticleView({
             )}
           </div>
 
-          {attachments.length > 0 && (
+          <ArticleMedia items={attachments} title={article.title} />
+
+          {attachments.some((d) => d.kind === "pdf") && (
             <section className="mt-10 rounded-sm border border-sand-200 bg-sand-100 p-5">
               <h2 className="eyebrow mb-4 text-[0.6rem] text-gold-700">Documents à télécharger</h2>
               <ul className="space-y-2">
-                {attachments.map((d) => (
+                {attachments.filter((d) => d.kind === "pdf").map((d) => (
                   <li key={d.id}>
                     <a
                       href={d.url}
@@ -171,7 +174,7 @@ export async function ArticleView({
       {/* galerie de la rubrique */}
       <section className="mx-auto max-w-none px-4 sm:px-6">
         <SectionHeading index="PH" eyebrow="Photographies" title="Galerie associée" />
-        <Gallery items={gallery.slice(0, 8).map((g) => ({ id: g.id, url: g.url, caption: g.caption }))} />
+        <Gallery items={gallery.filter((g) => g.articleId !== article.id).slice(0, 8).map((g) => ({ id: g.id, url: g.url, caption: g.caption }))} />
       </section>
 
       {/* publications similaires */}
