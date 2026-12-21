@@ -43,9 +43,37 @@ export function CardPlayer({
   const src = drive ? `/api/drive/stream/${drive}` : url;
   const audio = type === "audio";
 
-  const lire = () => {
-    document.querySelectorAll<HTMLMediaElement>("audio, video").forEach((m) => m.pause());
+  // Arrete les autres lecteurs.
+  const seul = (actuel?: HTMLMediaElement) => {
+    document.querySelectorAll<HTMLMediaElement>("audio, video").forEach((m) => {
+      if (m !== actuel) m.pause();
+    });
     window.dispatchEvent(new CustomEvent(EVENEMENT, { detail: cle }));
+  };
+
+  // Audio : petit lecteur toujours visible sous l'image, un seul clic pour ecouter.
+  if (audio && !yt && !(drive && echec)) {
+    return (
+      <div>
+        {children}
+        <audio
+          controls
+          preload="none"
+          src={src}
+          aria-label={`Ecouter : ${title}`}
+          onPlay={(e) => seul(e.currentTarget)}
+          onError={() => {
+            setEchec(true);
+            setOn(true);
+          }}
+          className="block w-full px-2 pt-3"
+        />
+      </div>
+    );
+  }
+
+  const lire = () => {
+    seul();
     setEchec(false);
     setOn(true);
   };
@@ -66,8 +94,6 @@ export function CardPlayer({
           className={audio && !yt ? "h-44 w-full border-0" : "aspect-[16/10] w-full border-0 bg-black"}
         />
       );
-    } else if (audio) {
-      lecteur = <audio controls autoPlay src={src} onError={() => setEchec(true)} className="w-full p-2" />;
     } else {
       lecteur = (
         <video controls autoPlay playsInline src={src} onError={() => setEchec(true)} className="aspect-[16/10] w-full bg-black" />
@@ -88,9 +114,9 @@ export function CardPlayer({
               type="button"
               onClick={lire}
               aria-label={`Lire : ${title}`}
-              className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-gold-600 text-white shadow-lg transition-transform hover:scale-110"
+              className="absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-gold-600 text-white shadow-lg transition-transform hover:scale-110"
             >
-              <Play className="ml-1 h-6 w-6" aria-hidden />
+              <Play className="ml-0.5 h-4 w-4" aria-hidden />
             </button>
           )}
         </div>
