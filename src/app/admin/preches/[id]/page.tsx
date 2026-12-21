@@ -3,10 +3,11 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Shell } from "@/components/admin/Shell";
 import { Notice } from "@/components/admin/Notice";
+import { DriveUploadField } from "@/components/admin/DriveUploadField";
 import { saveSermonAction } from "@/lib/actions";
 import { requireAdminPage } from "@/lib/auth";
 import { db } from "@/db";
-import { sermons } from "@/db/schema";
+import { driveAccounts, sermons } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { listPreachers } from "@/lib/queries";
 import { toDatetimeLocal } from "@/lib/format";
@@ -41,6 +42,9 @@ export default async function AdminSermonFormPage({
   const isNew = id === "nouveau";
   const numericId = Number(id);
   const preachers = await listPreachers(false);
+  const accounts = await db
+    .select({ id: driveAccounts.id, email: driveAccounts.email })
+    .from(driveAccounts);
 
   const sermon = !isNew && Number.isFinite(numericId)
     ? (await db.select().from(sermons).where(eq(sermons.id, numericId)).limit(1))[0] ?? null
@@ -152,27 +156,24 @@ export default async function AdminSermonFormPage({
             />
           </label>
 
-          <label className="block">
-            <span className="eyebrow text-[0.55rem] text-ink-700">Lecture (YouTube, fichier vidéo ou audio)</span>
-            <div className="mt-1.5 grid gap-3 sm:grid-cols-2">
-              <input
-                name="videoUrl"
-                defaultValue={sermon?.videoUrl || ""}
-                placeholder="https://youtube.com/watch?v=…"
-                className="rounded-sm border border-sand-300 bg-white px-3.5 py-2.5 text-sm focus:border-gold-600 focus:outline-none"
-              />
-              <input
-                name="audioUrl"
-                defaultValue={sermon?.audioUrl || ""}
-                placeholder="https://…/audio.mp3"
-                className="rounded-sm border border-sand-300 bg-white px-3.5 py-2.5 text-sm focus:border-gold-600 focus:outline-none"
-              />
-            </div>
-            <span className="mt-1 block text-[0.7rem] text-ink-500">
-              Collez un lien YouTube pour le lecteur intégré, ou l'URL d'un fichier hébergé
-              (mp4 / mp3).
-            </span>
-          </label>
+          <DriveUploadField
+            name="videoUrl"
+            label="Vidéo (lien YouTube, autre lien, ou envoi vers Drive)"
+            accept="video/*"
+            placeholder="https://youtube.com/watch?v=…"
+            defaultValue={sermon?.videoUrl}
+            accounts={accounts}
+            hint="Après un envoi vers Drive, la vidéo peut mettre quelques minutes à être lisible, le temps que Google la traite."
+          />
+
+          <DriveUploadField
+            name="audioUrl"
+            label="Audio (lien ou envoi vers Drive)"
+            accept="audio/*"
+            placeholder="https://…/audio.mp3"
+            defaultValue={sermon?.audioUrl}
+            accounts={accounts}
+          />
         </div>
 
         <div className="space-y-5">
