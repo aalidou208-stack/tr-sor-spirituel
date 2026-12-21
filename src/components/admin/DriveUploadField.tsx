@@ -60,6 +60,7 @@ export function DriveUploadField({
   hint,
   as = "preview",
   required = false,
+  autoSubmit = false,
 }: {
   name: string;
   label: string;
@@ -69,6 +70,7 @@ export function DriveUploadField({
   hint?: string;
   as?: "image" | "preview" | "auto";
   required?: boolean;
+  autoSubmit?: boolean;
 }) {
   const [value, setValue] = useState(defaultValue || "");
   const [accounts, setAccounts] = useState<Account[] | null>(null);
@@ -145,6 +147,7 @@ export function DriveUploadField({
       const finish = await finishRes.json();
       if (!finishRes.ok || !finish.url) throw new Error(finish.error || "Partage du fichier impossible.");
       setValue(wantsImage ? finish.imageUrl : finish.url);
+      if (autoSubmit) setTimeout(() => inputRef.current?.form?.requestSubmit(), 100);
     } catch (e) {
       setError((e as Error).message);
     } finally {

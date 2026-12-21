@@ -19,6 +19,11 @@ export async function ArticleMediaAdmin({ articleId }: { articleId: number }) {
     <section className="mt-8 space-y-5">
       <h2 className="font-display text-2xl font-semibold text-forest-800">Photos, audios et vidéos</h2>
 
+      <p className="rounded-sm bg-sand-100 px-4 py-3 text-sm">
+        <strong>{items.length}</strong> fichier(s) rattaché(s) à cet article. Un fichier envoyé est ajouté
+        automatiquement. Pour un lien collé, cliquez sur « Ajouter à l'article ».
+      </p>
+
       <div className="grid gap-5 lg:grid-cols-3">
         {TYPES.map((t) => (
           <form
@@ -29,7 +34,7 @@ export async function ArticleMediaAdmin({ articleId }: { articleId: number }) {
             <input type="hidden" name="articleId" value={articleId} />
             <input type="hidden" name="kind" value={t.kind} />
             <h3 className="eyebrow text-[0.58rem] text-gold-700">{t.titre}</h3>
-            <DriveUploadField name="url" label={t.aide} accept={t.accept} as={t.as} placeholder="https://…" required />
+            <DriveUploadField name="url" label={t.aide} accept={t.accept} as={t.as} placeholder="https://…" required autoSubmit />
             <input
               name="caption"
               placeholder="Légende ou titre (facultatif)"
@@ -47,6 +52,10 @@ export async function ArticleMediaAdmin({ articleId }: { articleId: number }) {
           {items.map((m) => (
             <li key={m.id} className="flex items-center gap-3 px-4 py-3 text-sm">
               <span className="eyebrow text-[0.55rem] text-gold-700">{NOMS[m.kind] || m.kind}</span>
+              {m.kind === "image" && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={m.url} alt="" className="h-12 w-12 rounded-sm object-cover" />
+              )}
               <a href={m.url} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 truncate underline">
                 {m.caption || m.url}
               </a>
