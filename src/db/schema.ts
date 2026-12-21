@@ -198,3 +198,13 @@ export type Banner = typeof banners.$inferSelect;
 export type BannerSlide = typeof bannerSlides.$inferSelect;
 export type Message = typeof messages.$inferSelect;
 export type Comment = typeof comments.$inferSelect;
+
+/* ------------------------------------------------------------------ */
+/* Comptes Google Drive connectes (stockage des fichiers)               */
+/* ------------------------------------------------------------------ */
+export const driveAccounts = pgTable("drive_accounts", {
+  id: serial("id").primaryKey(),
+  email: varchar("email", { length: 190 }).notNull().unique(),
+  refreshToken: text("refresh_token").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
