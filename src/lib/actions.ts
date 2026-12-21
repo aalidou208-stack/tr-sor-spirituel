@@ -109,6 +109,7 @@ export async function logoutAction(): Promise<void> {
 /* ============================== PRÉDICATEURS ========================= */
 
 export async function savePreacherAction(formData: FormData): Promise<void> {
+  if (!(await getCurrentAdmin())) redirect("/admin/login");
   const id = Number(str(formData.get("id")) || 0);
   const fullName = str(formData.get("fullName"));
   if (!fullName) fail("/admin/predicateurs", "Le nom complet est obligatoire.");
@@ -137,6 +138,7 @@ export async function savePreacherAction(formData: FormData): Promise<void> {
 }
 
 export async function deletePreacherAction(formData: FormData): Promise<void> {
+  if (!(await getCurrentAdmin())) redirect("/admin/login");
   const id = Number(str(formData.get("id")));
   if (!id) fail("/admin/predicateurs", "Identifiant invalide.");
   try {
@@ -152,6 +154,7 @@ export async function deletePreacherAction(formData: FormData): Promise<void> {
 /* ================================= PRÊCHES =========================== */
 
 export async function saveSermonAction(formData: FormData): Promise<void> {
+  if (!(await getCurrentAdmin())) redirect("/admin/login");
   const id = Number(str(formData.get("id")) || 0);
   const title = str(formData.get("title"));
   if (!title) fail("/admin/preches", "Le titre est obligatoire.");
@@ -187,6 +190,7 @@ export async function saveSermonAction(formData: FormData): Promise<void> {
 }
 
 export async function deleteSermonAction(formData: FormData): Promise<void> {
+  if (!(await getCurrentAdmin())) redirect("/admin/login");
   const id = Number(str(formData.get("id")));
   if (!id) fail("/admin/preches", "Identifiant invalide.");
   try {
@@ -202,6 +206,7 @@ export async function deleteSermonAction(formData: FormData): Promise<void> {
 /* ================================ ARTICLES =========================== */
 
 export async function saveArticleAction(formData: FormData): Promise<void> {
+  if (!(await getCurrentAdmin())) redirect("/admin/login");
   const id = Number(str(formData.get("id")) || 0);
   const title = str(formData.get("title"));
   const section = str(formData.get("section"));
@@ -236,6 +241,7 @@ export async function saveArticleAction(formData: FormData): Promise<void> {
 }
 
 export async function deleteArticleAction(formData: FormData): Promise<void> {
+  if (!(await getCurrentAdmin())) redirect("/admin/login");
   const id = Number(str(formData.get("id")));
   if (!id) fail("/admin/contenus", "Identifiant invalide.");
   try {
@@ -251,6 +257,7 @@ export async function deleteArticleAction(formData: FormData): Promise<void> {
 /* =============================== BANNIÈRES =========================== */
 
 export async function saveBannerAction(formData: FormData): Promise<void> {
+  if (!(await getCurrentAdmin())) redirect("/admin/login");
   const key = str(formData.get("key"));
   if (!["home", "histoire", "mka", "ansar"].includes(key)) {
     fail("/admin/bannieres", "Bannière inconnue.");
@@ -275,6 +282,7 @@ export async function saveBannerAction(formData: FormData): Promise<void> {
 }
 
 export async function addBannerSlideAction(formData: FormData): Promise<void> {
+  if (!(await getCurrentAdmin())) redirect("/admin/login");
   const key = str(formData.get("key"));
   const url = str(formData.get("url"));
   if (!url) fail("/admin/bannieres", "Chemin ou URL de l'image obligatoire.");
@@ -301,6 +309,7 @@ export async function addBannerSlideAction(formData: FormData): Promise<void> {
 }
 
 export async function deleteBannerSlideAction(formData: FormData): Promise<void> {
+  if (!(await getCurrentAdmin())) redirect("/admin/login");
   const id = Number(str(formData.get("id")));
   try {
     await db.delete(bannerSlides).where(eq(bannerSlides.id, id));
@@ -312,6 +321,7 @@ export async function deleteBannerSlideAction(formData: FormData): Promise<void>
 }
 
 export async function moveBannerSlideAction(formData: FormData): Promise<void> {
+  if (!(await getCurrentAdmin())) redirect("/admin/login");
   const id = Number(str(formData.get("id")));
   const dir = str(formData.get("dir")) === "up" ? -1 : 1;
   try {
@@ -343,6 +353,7 @@ export async function moveBannerSlideAction(formData: FormData): Promise<void> {
 /* ================================ MÉDIAS ============================= */
 
 export async function addMediaAction(formData: FormData): Promise<void> {
+  if (!(await getCurrentAdmin())) redirect("/admin/login");
   const url = str(formData.get("url"));
   const section = str(formData.get("section"));
   if (!url) fail("/admin/medias", "Chemin ou URL du fichier obligatoire.");
@@ -371,6 +382,7 @@ export async function addMediaAction(formData: FormData): Promise<void> {
 }
 
 export async function deleteMediaAction(formData: FormData): Promise<void> {
+  if (!(await getCurrentAdmin())) redirect("/admin/login");
   const id = Number(str(formData.get("id")));
   try {
     await db.delete(media).where(eq(media.id, id));
@@ -382,6 +394,7 @@ export async function deleteMediaAction(formData: FormData): Promise<void> {
 }
 
 export async function moveMediaAction(formData: FormData): Promise<void> {
+  if (!(await getCurrentAdmin())) redirect("/admin/login");
   const id = Number(str(formData.get("id")));
   const dir = str(formData.get("dir")) === "up" ? -1 : 1;
   try {
@@ -476,6 +489,7 @@ export async function moderateCommentAction(formData: FormData): Promise<void> {
 }
 
 export async function toggleMessageAction(formData: FormData): Promise<void> {
+  if (!(await getCurrentAdmin())) redirect("/admin/login");
   const id = Number(str(formData.get("id")));
   const action = str(formData.get("action"));
   try {
