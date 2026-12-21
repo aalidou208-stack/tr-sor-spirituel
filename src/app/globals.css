@@ -166,3 +166,12 @@ footer {
   background-size: cover; 
   background-position: center; 
 } 
+
+body:has(.site-panel) { 
+  background-color: #040f52; 
+  background-image: url("/fond-calligraphie.png"); 
+  background-repeat: repeat; 
+  background-size: 900px auto; 
+  background-attachment: fixed; 
+} 
+body:has(.site-panel)::before { content: none; } 
