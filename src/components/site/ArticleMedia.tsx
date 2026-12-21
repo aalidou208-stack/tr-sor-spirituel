@@ -11,7 +11,7 @@ export function ArticleMedia({ items, title }: { items: Item[]; title: string })
   const videos = items.filter((m) => m.kind === "video");
 
   return (
-    <div className="mb-8 space-y-6">
+    <div className="mx-auto mb-8 w-full max-w-2xl space-y-6">
       {audios.map((a) => (
         <AudioPlayer key={a.id} url={a.url} title={a.caption || title} />
       ))}

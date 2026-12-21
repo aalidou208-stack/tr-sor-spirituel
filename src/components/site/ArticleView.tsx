@@ -87,7 +87,7 @@ export async function ArticleView({
 
       {/* corps */}
       <div className="mx-auto grid max-w-none gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:py-16">
-        <div className="min-w-0">
+        <div className="mx-auto w-full min-w-0 max-w-3xl">
           <ArticleMedia items={attachments} title={article.title} />
 
           {article.excerpt && (
