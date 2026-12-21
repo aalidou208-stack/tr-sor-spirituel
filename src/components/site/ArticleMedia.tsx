@@ -1,31 +1,27 @@
-import { Gallery } from "@/components/site/Gallery";
+import { Diaporama } from "@/components/site/Diaporama";
 import { AudioPlayer, VideoPlayer } from "@/components/site/Players";
 
 type Item = { id: number; kind: string; url: string; caption: string | null };
 
-/** Photos, audios et videos rattaches a un article. */
+/** Audios en haut, puis photos en defile, puis videos. */
 export function ArticleMedia({ items, title }: { items: Item[]; title: string }) {
-  const videos = items.filter((m) => m.kind === "video");
+  if (!items.some((m) => m.kind !== "pdf")) return null;
   const audios = items.filter((m) => m.kind === "audio");
   const photos = items.filter((m) => m.kind === "image");
+  const videos = items.filter((m) => m.kind === "video");
 
   return (
-    <div className="mt-10 space-y-8">
+    <div className="mb-8 space-y-6">
+      {audios.map((a) => (
+        <AudioPlayer key={a.id} url={a.url} title={a.caption || title} />
+      ))}
+      {photos.length > 0 && <Diaporama photos={photos} />}
       {videos.map((v) => (
         <figure key={v.id}>
           <VideoPlayer url={v.url} title={v.caption || title} />
           {v.caption && <figcaption className="mt-2 text-sm text-ink-500">{v.caption}</figcaption>}
         </figure>
       ))}
-      {audios.map((a) => (
-        <AudioPlayer key={a.id} url={a.url} title={a.caption || title} />
-      ))}
-      {photos.length > 0 && (
-        <section>
-          <h2 className="eyebrow mb-4 text-[0.6rem] text-gold-700">Photos</h2>
-          <Gallery items={photos.map((p) => ({ id: p.id, url: p.url, caption: p.caption }))} />
-        </section>
-      )}
     </div>
   );
 }

@@ -88,6 +88,8 @@ export async function ArticleView({
       {/* corps */}
       <div className="mx-auto grid max-w-none gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:py-16">
         <div className="min-w-0">
+          <ArticleMedia items={attachments} title={article.title} />
+
           {article.excerpt && (
             <p className="mb-8 border-l-2 border-gold-600 pl-5 font-display text-xl italic leading-relaxed text-forest-800 sm:text-2xl">
               {article.excerpt}
@@ -107,8 +109,6 @@ export async function ArticleView({
               )
             )}
           </div>
-
-          <ArticleMedia items={attachments} title={article.title} />
 
           {attachments.some((d) => d.kind === "pdf") && (
             <section className="mt-10 rounded-sm border border-sand-200 bg-sand-100 p-5">
