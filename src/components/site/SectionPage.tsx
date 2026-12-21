@@ -1,4 +1,8 @@
 ﻿import Link from "next/link";
+import { inArray } from "drizzle-orm";
+import { db } from "@/db";
+import { media } from "@/db/schema";
+import { ArticleMedia } from "@/components/site/ArticleMedia";
 import { ChevronRight } from "lucide-react";
 import { Banner } from "@/components/site/Banner";
 import { ArticleCard, Reveal } from "@/components/site/Cards";
@@ -25,6 +29,12 @@ export async function SectionPage({
     listArticles({ section: config.key, category: category || undefined, page }),
     listGallery(config.key),
   ]);
+
+  // Photos, audios et videos des articles affiches.
+  const ids = list.items.map((a) => a.id);
+  const medias = ids.length
+    ? await db.select().from(media).where(inArray(media.articleId, ids)).orderBy(media.sortOrder, media.id)
+    : [];
 
   const active = banner ?? {
     key: config.key,
@@ -111,6 +121,7 @@ export async function SectionPage({
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {list.items.map((a, i) => (
               <Reveal key={a.id} delay={(i % 3) * 0.06}>
+                <div>
                 <ArticleCard
                   a={{
                     slug: a.slug,
@@ -122,6 +133,12 @@ export async function SectionPage({
                   }}
                   href={config.path}
                 />
+                {medias.some((m) => m.articleId === a.id && m.kind !== "pdf") && (
+                  <div className="[&>div]:mt-3">
+                    <ArticleMedia items={medias.filter((m) => m.articleId === a.id)} title={a.title} />
+                  </div>
+                )}
+                </div>
               </Reveal>
             ))}
           </div>
