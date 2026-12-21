@@ -1,37 +1,39 @@
 @import "tailwindcss";
 
 /* =====================================================================
-   TRESORSPIRITUEL — thème
-   Vert foncé (primaire) · Or (secondaire) · Blanc · Gris clair chaud
+   TRESORSPIRITUEL - thème
+   Bleu marine (primaire) · Bleu vif (accent) · Blanc · Gris bleuté clair
+   Les noms "forest" et "gold" sont conservés pour ne pas modifier
+   les composants : forest = bleu marine, gold = bleu vif.
    ===================================================================== */
 @theme {
-  --color-forest-950: #05201a;
-  --color-forest-900: #072b22;
-  --color-forest-800: #0b3b2e;
-  --color-forest-700: #145c46;
-  --color-forest-600: #1d7a5d;
-  --color-forest-100: #dfece6;
+  --color-forest-950: #030a3a;
+  --color-forest-900: #040f52;
+  --color-forest-800: #061a6e;
+  --color-forest-700: #0a3fb0;
+  --color-forest-600: #0a5ad6;
+  --color-forest-100: #e6eefc;
 
-  --color-gold-700: #9a7b16;
-  --color-gold-600: #c9a227;
-  --color-gold-500: #d9b648;
-  --color-gold-300: #e7ce7a;
-  --color-gold-100: #f6ecd0;
+  --color-gold-700: #0a5ad6;
+  --color-gold-600: #2f80ed;
+  --color-gold-500: #5b9df5;
+  --color-gold-300: #a9ccfa;
+  --color-gold-100: #e3eefd;
 
-  --color-sand-50: #fafaf8;
-  --color-sand-100: #f4f5f3;
-  --color-sand-200: #e8eae6;
-  --color-sand-300: #d8dcd6;
+  --color-sand-50: #fbfcff;
+  --color-sand-100: #f3f6fc;
+  --color-sand-200: #e6ebf5;
+  --color-sand-300: #d3dbeb;
 
-  --color-ink-900: #12211c;
-  --color-ink-700: #2f3f39;
-  --color-ink-500: #5b6b64;
-  --color-ink-300: #8b978f;
+  --color-ink-900: #0f1a3a;
+  --color-ink-700: #2c3a63;
+  --color-ink-500: #5a678c;
+  --color-ink-300: #8c97b5;
 
   --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --font-sans: "Archivo", ui-sans-serif, system-ui, -apple-system, sans-serif;
 
-  --shadow-lift: 0 18px 40px -24px rgba(7, 43, 34, 0.45);
+  --shadow-lift: 0 18px 40px -24px rgba(6, 26, 110, 0.45);
 }
 
 @layer base {
@@ -52,7 +54,7 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: -0.01em;
   }
 
@@ -68,7 +70,6 @@
 }
 
 @layer utilities {
-  /* Petites capitales espacées : la signature typographique du site */
   .eyebrow {
     font-family: var(--font-sans);
     font-size: 0.6875rem;
@@ -81,11 +82,10 @@
     background-image: linear-gradient(
       90deg,
       var(--color-gold-600),
-      rgba(201, 162, 39, 0)
+      rgba(47, 128, 237, 0)
     );
   }
 
-  /* Grain très léger appliqué derrière les bannières */
   .grain::after {
     content: "";
     position: absolute;
@@ -127,7 +127,7 @@
   }
 
   .prose-ts a {
-    color: var(--color-forest-700);
+    color: var(--color-forest-600);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
