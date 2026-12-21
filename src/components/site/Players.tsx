@@ -11,6 +11,9 @@ function driveId(url?: string | null): string | null {
   return m ? m[1] : null;
 }
 
+const driveStream = (id: string) => `https://drive.google.com/uc?export=download&id=${id}`;
+const drivePreview = (id: string) => `https://drive.google.com/file/d/${id}/preview`;
+
 function EmptyState({ label, message }: { label: string; message: string }) {
   return (
     <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-sm border border-dashed border-forest-700 bg-forest-900 p-8 text-center">
@@ -25,6 +28,45 @@ function EmptyState({ label, message }: { label: string; message: string }) {
   );
 }
 
+/** Vignette cliquable : le lecteur lourd (iframe) ne se charge qu'au clic. */
+function Facade({
+  poster,
+  title,
+  src,
+  allow,
+}: {
+  poster?: string | null;
+  title: string;
+  src: string;
+  allow: string;
+}) {
+  const [on, setOn] = useState(false);
+  if (on) {
+    return (
+      <div className="aspect-video w-full overflow-hidden rounded-sm bg-black shadow-lift">
+        <iframe src={src} title={title} allow={allow} allowFullScreen className="h-full w-full" />
+      </div>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => setOn(true)}
+      aria-label={`Lire : ${title}`}
+      className="group relative block aspect-video w-full overflow-hidden rounded-sm bg-forest-950 shadow-lift"
+    >
+      {poster && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={poster} alt="" loading="lazy" className="h-full w-full object-cover opacity-90" />
+      )}
+      <span className="absolute inset-0 bg-gradient-to-t from-forest-950/70 via-transparent to-transparent" />
+      <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-gold-600 text-white shadow-lg transition-transform group-hover:scale-110">
+        <Play className="ml-1 h-7 w-7" aria-hidden />
+      </span>
+    </button>
+  );
+}
+
 export function VideoPlayer({
   url,
   poster,
@@ -34,40 +76,42 @@ export function VideoPlayer({
   poster?: string | null;
   title: string;
 }) {
+  const [driveFailed, setDriveFailed] = useState(false);
   const yt = youtubeId(url);
   if (yt) {
     return (
-      <div className="aspect-video w-full overflow-hidden rounded-sm bg-black shadow-lift">
-        <iframe
-          src={`https://www.youtube-nocookie.com/embed/${yt}`}
-          title={title}
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-          loading="lazy"
-          className="h-full w-full"
-        />
-      </div>
+      <Facade
+        poster={`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`}
+        title={title}
+        src={`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0`}
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      />
     );
   }
   const drive = driveId(url);
   if (drive) {
+    if (driveFailed) {
+      return <Facade poster={poster} title={title} src={drivePreview(drive)} allow="autoplay; fullscreen" />;
+    }
     return (
-      <div className="aspect-video w-full overflow-hidden rounded-sm bg-black shadow-lift">
-        <iframe
-          src={`https://drive.google.com/file/d/${drive}/preview`}
-          title={title}
-          allow="autoplay; fullscreen"
-          allowFullScreen
-          loading="lazy"
-          className="h-full w-full"
-        />
-      </div>
+      <video
+        controls
+        playsInline
+        preload="metadata"
+        poster={poster || undefined}
+        src={driveStream(drive)}
+        onError={() => setDriveFailed(true)}
+        className="aspect-video w-full rounded-sm bg-black shadow-lift"
+      >
+        Votre navigateur ne prend pas en charge la lecture vidéo.
+      </video>
     );
   }
   if (url && /\.(mp4|webm|ogg)(\?|$)/i.test(url)) {
     return (
       <video
         controls
+        playsInline
         preload="metadata"
         poster={poster || undefined}
         className="aspect-video w-full rounded-sm bg-black shadow-lift"
@@ -86,6 +130,7 @@ export function VideoPlayer({
 }
 
 export function AudioPlayer({ url, title }: { url?: string | null; title: string }) {
+  const [driveFailed, setDriveFailed] = useState(false);
   if (!url) {
     return (
       <EmptyState
@@ -95,12 +140,12 @@ export function AudioPlayer({ url, title }: { url?: string | null; title: string
     );
   }
   const drive = driveId(url);
-  if (drive) {
+  if (drive && driveFailed) {
     return (
       <div className="rounded-sm border border-sand-200 bg-white p-4 shadow-lift">
         <p className="eyebrow mb-3 text-[0.6rem] text-gold-700">Écouter · {title}</p>
         <iframe
-          src={`https://drive.google.com/file/d/${drive}/preview`}
+          src={drivePreview(drive)}
           title={title}
           allow="autoplay"
           loading="lazy"
@@ -112,8 +157,13 @@ export function AudioPlayer({ url, title }: { url?: string | null; title: string
   return (
     <div className="rounded-sm border border-sand-200 bg-white p-4 shadow-lift">
       <p className="eyebrow mb-3 text-[0.6rem] text-gold-700">Écouter · {title}</p>
-      <audio controls preload="metadata" className="w-full">
-        <source src={url} />
+      <audio
+        controls
+        preload="none"
+        className="w-full"
+        src={drive ? driveStream(drive) : url}
+        onError={drive ? () => setDriveFailed(true) : undefined}
+      >
         Votre navigateur ne prend pas en charge la lecture audio.
       </audio>
     </div>
@@ -133,7 +183,8 @@ export function MiniAudio({ url, label }: { url?: string | null; label: string }
     return () => el.removeEventListener("ended", onEnd);
   }, []);
 
-  if (!url || driveId(url)) return null;
+  if (!url) return null;
+  const drive = driveId(url);
 
   return (
     <div className="flex items-center gap-3 rounded-sm border border-sand-200 bg-sand-50 px-3 py-2">
@@ -154,7 +205,7 @@ export function MiniAudio({ url, label }: { url?: string | null; label: string }
       >
         {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
       </button>
-      <audio ref={audioRef} src={url} preload="none" className="h-9 flex-1" />
+      <audio ref={audioRef} src={drive ? driveStream(drive) : url} preload="none" className="h-9 flex-1" />
       <FileText className="hidden h-4 w-4 text-ink-300 sm:block" aria-hidden />
     </div>
   );
