@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { and, eq } from "drizzle-orm";
 import { ArrowLeft, CalendarDays, FileText, FolderOpen } from "lucide-react";
 import { db } from "@/db";
@@ -48,7 +48,7 @@ export async function ArticleView({
           />
           <span className="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/85 to-forest-950/55" />
         </div>
-        <div className="relative mx-auto max-w-[1400px] px-4 pb-12 pt-8 sm:px-6 lg:pb-16 lg:pt-12">
+        <div className="relative mx-auto max-w-none px-4 pb-12 pt-8 sm:px-6 lg:pb-16 lg:pt-12">
           <nav aria-label="Fil d'Ariane" className="flex flex-wrap items-center gap-2 text-[0.72rem] text-forest-100/75">
             <Link href="/" className="hover:text-gold-300">
               Accueil
@@ -85,7 +85,7 @@ export async function ArticleView({
       </header>
 
       {/* corps */}
-      <div className="mx-auto grid max-w-[1400px] gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:py-16">
+      <div className="mx-auto grid max-w-none gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:py-16">
         <div className="min-w-0">
           {article.excerpt && (
             <p className="mb-8 border-l-2 border-gold-600 pl-5 font-display text-xl italic leading-relaxed text-forest-800 sm:text-2xl">
@@ -169,14 +169,14 @@ export async function ArticleView({
       </div>
 
       {/* galerie de la rubrique */}
-      <section className="mx-auto max-w-[1400px] px-4 sm:px-6">
+      <section className="mx-auto max-w-none px-4 sm:px-6">
         <SectionHeading index="PH" eyebrow="Photographies" title="Galerie associée" />
         <Gallery items={gallery.slice(0, 8).map((g) => ({ id: g.id, url: g.url, caption: g.caption }))} />
       </section>
 
       {/* publications similaires */}
       {related.length > 0 && (
-        <section className="mx-auto max-w-[1400px] px-4 pt-14 sm:px-6">
+        <section className="mx-auto max-w-none px-4 pt-14 sm:px-6">
           <SectionHeading
             index="SU"
             eyebrow="À lire également"

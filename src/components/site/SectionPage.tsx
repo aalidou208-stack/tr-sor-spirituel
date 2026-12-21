@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { Banner } from "@/components/site/Banner";
 import { ArticleCard, Reveal } from "@/components/site/Cards";
@@ -48,7 +48,7 @@ export async function SectionPage({
     <>
       <Banner data={active} eyebrow={config.eyebrow} fallbackSlides={active.slides} />
 
-      <div className="mx-auto max-w-[1400px] px-4 pt-6 sm:px-6">
+      <div className="mx-auto max-w-none px-4 pt-6 sm:px-6">
         <nav aria-label="Fil d'Ariane" className="flex items-center gap-2 text-[0.72rem] text-ink-500">
           <Link href="/" className="hover:text-forest-700">
             Accueil
@@ -58,7 +58,7 @@ export async function SectionPage({
         </nav>
       </div>
 
-      <section id="categories" className="mx-auto max-w-[1400px] px-4 pt-10 sm:px-6">
+      <section id="categories" className="mx-auto max-w-none px-4 pt-10 sm:px-6">
         <div className="flex flex-col gap-5 border-t border-sand-300 pt-6 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-2xl">
             <span className="eyebrow flex items-center gap-3 text-gold-700">
@@ -100,7 +100,7 @@ export async function SectionPage({
         </div>
       </section>
 
-      <section id="publications" className="mx-auto max-w-[1400px] px-4 pt-10 sm:px-6">
+      <section id="publications" className="mx-auto max-w-none px-4 pt-10 sm:px-6">
         <SectionHeading
           index={String(list.total).padStart(2, "0")}
           eyebrow="Publications"
@@ -148,7 +148,7 @@ export async function SectionPage({
       </section>
 
       {config.gallery && (
-        <section className="mx-auto max-w-[1400px] px-4 pt-16 sm:px-6 lg:pt-20">
+        <section className="mx-auto max-w-none px-4 pt-16 sm:px-6 lg:pt-20">
           <SectionHeading
             index="GAL"
             eyebrow="Galerie photographique"

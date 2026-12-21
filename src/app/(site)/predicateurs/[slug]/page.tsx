@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookOpen, User } from "lucide-react";
@@ -46,7 +46,7 @@ export default async function PreacherPage({
     <div>
       {/* profil */}
       <header className="bg-forest-900">
-        <div className="mx-auto grid max-w-[1400px] gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[300px_1fr] lg:py-14">
+        <div className="mx-auto grid max-w-none gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[300px_1fr] lg:py-14">
           <div className="relative aspect-[4/5] w-full max-w-[300px] overflow-hidden rounded-sm border border-forest-700 bg-forest-800">
             {preacher.photoUrl ? (
               /* eslint-disable-next-line @next/next/no-img-element */
@@ -108,7 +108,7 @@ export default async function PreacherPage({
       </header>
 
       {/* ses prêches */}
-      <section className="mx-auto max-w-[1400px] px-4 pt-12 sm:px-6">
+      <section className="mx-auto max-w-none px-4 pt-12 sm:px-6">
         <SectionHeading
           index={String(sermons.total).padStart(2, "0")}
           eyebrow="Ses enseignements"

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { formatDate } from "@/lib/format";
@@ -21,7 +21,7 @@ export default async function RecherchePage({
   const results = q ? await globalSearch(q) : null;
 
   return (
-    <div className="mx-auto max-w-[1400px] px-4 pt-10 sm:px-6">
+    <div className="mx-auto max-w-none px-4 pt-10 sm:px-6">
       <nav aria-label="Fil d'Ariane" className="text-[0.72rem] text-ink-500">
         <Link href="/" className="hover:text-forest-700">
           Accueil

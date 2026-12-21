@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarDays, Eye, Headphones, MapPin, Play, User } from "lucide-react";
@@ -52,7 +52,7 @@ export default async function SermonPage({ params }: { params: Promise<{ slug: s
   return (
     <article>
       <header className="bg-forest-900">
-        <div className="mx-auto max-w-[1400px] px-4 pb-8 pt-8 sm:px-6 lg:pb-10 lg:pt-12">
+        <div className="mx-auto max-w-none px-4 pb-8 pt-8 sm:px-6 lg:pb-10 lg:pt-12">
           <nav aria-label="Fil d'Ariane" className="flex flex-wrap items-center gap-2 text-[0.72rem] text-forest-100/75">
             <Link href="/" className="hover:text-gold-300">
               Accueil
@@ -106,7 +106,7 @@ export default async function SermonPage({ params }: { params: Promise<{ slug: s
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-[1400px] gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:py-14">
+      <div className="mx-auto grid max-w-none gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:py-14">
         <div className="min-w-0">
           {isAudio ? <AudioPlayer url={sermon.audioUrl} title={sermon.title} /> : (
             <VideoPlayer url={sermon.videoUrl} poster={sermon.coverUrl} title={sermon.title} />
@@ -203,7 +203,7 @@ export default async function SermonPage({ params }: { params: Promise<{ slug: s
       </div>
 
       {related.length > 0 && (
-        <section className="mx-auto max-w-[1400px] px-4 pb-6 sm:px-6">
+        <section className="mx-auto max-w-none px-4 pb-6 sm:px-6">
           <SectionHeading
             index="SU"
             eyebrow="Ensuite"

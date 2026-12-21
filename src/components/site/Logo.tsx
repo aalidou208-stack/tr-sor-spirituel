@@ -1,4 +1,4 @@
-import Image from "next/image";
+﻿import Image from "next/image";
 import Link from "next/link";
 
 /** Ancienne marque conservée, au cas où d'autres composants l'importent. */
@@ -36,7 +36,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
         height={1024}
         priority
         className={`w-auto transition-transform duration-300 group-hover:-translate-y-0.5 ${
-          compact ? "h-12" : "h-16"
+          compact ? "h-20" : "h-16 sm:h-24 lg:h-28"
         }`}
       />
     </Link>

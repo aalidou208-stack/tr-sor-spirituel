@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { Search } from "lucide-react";
 import { Logo } from "@/components/site/Logo";
 import { MobileMenu } from "@/components/site/MobileMenu";
@@ -17,7 +17,7 @@ export function Header({ settings }: { settings: Record<string, string> }) {
     <header className="sticky top-0 z-50">
       {/* bandeau utilitaire */}
       <div className="bg-forest-900 text-forest-100">
-        <div className="mx-auto flex h-9 max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex h-9 max-w-none items-center justify-between gap-4 px-4 sm:px-6">
           <p className="eyebrow truncate text-[0.6rem] text-gold-300">
             Le savoir spirituel à la portée de tous
           </p>
@@ -42,7 +42,7 @@ export function Header({ settings }: { settings: Record<string, string> }) {
 
       {/* barre principale */}
       <div className="border-b border-sand-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-[72px] max-w-[1400px] items-center justify-between gap-6 px-4 sm:px-6">
+        <div className="mx-auto flex h-[88px] sm:h-[112px] lg:h-[128px] max-w-none items-center justify-between gap-6 px-4 sm:px-6">
           <Logo />
 
           <nav aria-label="Navigation principale" className="hidden lg:block">

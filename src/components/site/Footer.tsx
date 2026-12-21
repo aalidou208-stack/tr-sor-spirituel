@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { Mark } from "@/components/site/Logo";
 
@@ -34,7 +34,7 @@ export function Footer({ settings }: { settings: Record<string, string> }) {
   return (
     <footer className="mt-20 bg-forest-900 text-forest-100">
       <div className="h-px w-full rule-gold opacity-70" />
-      <div className="mx-auto grid max-w-[1400px] gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+      <div className="mx-auto grid max-w-none gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div>
           <div className="flex items-center gap-3 text-gold-500">
             <Mark className="h-9 w-9" />
@@ -109,7 +109,7 @@ export function Footer({ settings }: { settings: Record<string, string> }) {
       </div>
 
       <div className="border-t border-forest-800">
-        <div className="mx-auto flex max-w-[1400px] flex-col gap-2 px-4 py-5 text-[0.72rem] text-forest-100/60 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="mx-auto flex max-w-none flex-col gap-2 px-4 py-5 text-[0.72rem] text-forest-100/60 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>© {year} TRESORSPIRITUEL — {settings.site_tagline || "Le savoir spirituel à la portée de tous"}</p>
           <Link href="/admin" className="transition-colors hover:text-gold-300">
             Espace administration

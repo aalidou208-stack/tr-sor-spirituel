@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckCircle2, Mail, MapPin, Phone } from "lucide-react";
 import { submitContactAction } from "@/lib/actions";
@@ -40,7 +40,7 @@ export default async function ContactPage({
           className="absolute inset-0 h-full w-full object-cover opacity-35"
         />
         <span className="absolute inset-0 bg-gradient-to-r from-forest-950/95 via-forest-950/80 to-forest-950/50" />
-        <div className="relative mx-auto max-w-[1400px] px-4 py-16 sm:px-6 lg:py-24">
+        <div className="relative mx-auto max-w-none px-4 py-16 sm:px-6 lg:py-24">
           <span className="eyebrow flex items-center gap-3 text-gold-300">
             <span className="h-px w-8 bg-gold-600" aria-hidden />
             Nous écrire
@@ -55,7 +55,7 @@ export default async function ContactPage({
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-[1400px] gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:py-16">
+      <div className="mx-auto grid max-w-none gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:py-16">
         {/* formulaire */}
         <section aria-label="Formulaire de contact">
           {sp.sent && (

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -96,7 +96,7 @@ export function Banner({
 
         {/* texte */}
         <div className="absolute inset-0">
-          <div className="mx-auto flex h-full max-w-[1400px] flex-col justify-end px-4 pb-16 sm:px-6 sm:pb-20 lg:justify-center lg:pb-0">
+          <div className="mx-auto flex h-full max-w-none flex-col justify-end px-4 pb-16 sm:px-6 sm:pb-20 lg:justify-center lg:pb-0">
             <AnimatePresence mode="wait">
               <motion.div
                 key={title}

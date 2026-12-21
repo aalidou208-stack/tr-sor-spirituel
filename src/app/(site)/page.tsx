@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { ArrowRight, BookOpen, CalendarClock, Landmark, Users } from "lucide-react";
 import { Banner } from "@/components/site/Banner";
 import {
@@ -45,7 +45,7 @@ export default async function HomePage() {
       <Banner data={homeBanner} eyebrow="Prêches · Enseignements · Archives" />
 
       {/* 01 — Prédicateurs */}
-      <section className="mx-auto max-w-[1400px] px-4 pt-16 sm:px-6 lg:pt-20">
+      <section className="mx-auto max-w-none px-4 pt-16 sm:px-6 lg:pt-20">
         <SectionHeading
           index="01"
           eyebrow="Espace des prédicateurs"
@@ -67,7 +67,7 @@ export default async function HomePage() {
       </section>
 
       {/* 02 — Derniers prêches */}
-      <section className="mx-auto max-w-[1400px] px-4 pt-16 sm:px-6 lg:pt-24">
+      <section className="mx-auto max-w-none px-4 pt-16 sm:px-6 lg:pt-24">
         <SectionHeading
           index="02"
           eyebrow="Derniers prêches"
@@ -91,7 +91,7 @@ export default async function HomePage() {
       </section>
 
       {/* 03 — Histoire */}
-      <section className="mx-auto max-w-[1400px] px-4 pt-16 sm:px-6 lg:pt-24">
+      <section className="mx-auto max-w-none px-4 pt-16 sm:px-6 lg:pt-24">
         <SectionHeading
           index="03"
           eyebrow="Histoire"
@@ -168,7 +168,7 @@ export default async function HomePage() {
 
       {/* 04 — MKA & Ansarullah */}
       <section className="mt-16 bg-forest-900 py-16 lg:mt-24 lg:py-20">
-        <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
+        <div className="mx-auto max-w-none px-4 sm:px-6">
           <SectionHeading
             index="04"
             eyebrow="Nos Majalis"
@@ -230,7 +230,7 @@ export default async function HomePage() {
       </section>
 
       {/* 05 — Actualités */}
-      <section className="mx-auto max-w-[1400px] px-4 pt-16 sm:px-6 lg:pt-24">
+      <section className="mx-auto max-w-none px-4 pt-16 sm:px-6 lg:pt-24">
         <SectionHeading
           index="05"
           eyebrow="Actualités"
@@ -264,7 +264,7 @@ export default async function HomePage() {
       </section>
 
       {/* bandeau de service */}
-      <section className="mx-auto mt-16 max-w-[1400px] px-4 sm:px-6 lg:mt-24">
+      <section className="mx-auto mt-16 max-w-none px-4 sm:px-6 lg:mt-24">
         <div className="grid gap-px overflow-hidden rounded-sm border border-sand-200 bg-sand-200 sm:grid-cols-3">
           {[
             { icon: <BookOpen className="h-4 w-4" />, t: "Recherche globale", d: "Retrouvez un prêche, un article ou un prédicateur en une saisie.", href: "/recherche" },
