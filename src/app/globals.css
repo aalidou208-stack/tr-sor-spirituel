@@ -176,5 +176,5 @@ body:has(.site-panel) {
 } 
 body:has(.site-panel)::before { content: none; } 
 
-.site-panel main > *:not(.grain):not(.bg-forest-900) { background: #fbfcff; border-radius: 6px; margin-top: 1rem; padding-bottom: 2.5rem; } 
-.site-panel main > .bg-forest-900, .site-panel main > .grain, .site-panel footer { margin-top: 1rem; border-radius: 6px; } 
+.site-panel main > *:not(.grain):not(.bg-forest-900) { background: #fbfcff; border-radius: 0; margin-top: 1rem; padding-bottom: 2.5rem; } 
+.site-panel main > .bg-forest-900, .site-panel main > .grain, .site-panel footer { margin-top: 1rem; border-radius: 0; } 
