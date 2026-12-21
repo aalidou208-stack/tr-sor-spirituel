@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, CalendarDays, Headphones, MapPin, Play, User } from "lucide-react";
 import { formatDate } from "@/lib/format";
+import { CardPlayer } from "@/components/site/CardPlayer";
 
 /* ---------------------------------- reveal ------------------------------- */
 
@@ -39,6 +40,8 @@ export type SermonCardData = {
   title: string;
   summary?: string | null;
   coverUrl?: string | null;
+  videoUrl?: string | null;
+  audioUrl?: string | null;
   type: string;
   category?: string | null;
   place?: string | null;
@@ -51,6 +54,7 @@ export function SermonCard({ s, priority = false }: { s: SermonCardData; priorit
   const isAudio = s.type === "audio";
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-sm border border-sand-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-sand-300 hover:shadow-lift">
+      <CardPlayer url={isAudio ? s.audioUrl : s.videoUrl} type={s.type} title={s.title}>
       <Link href={`/preches/${s.slug}`} className="relative block aspect-[16/10] overflow-hidden bg-forest-900">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -75,6 +79,7 @@ export function SermonCard({ s, priority = false }: { s: SermonCardData; priorit
           </span>
         )}
       </Link>
+      </CardPlayer>
 
       <div className="flex flex-1 flex-col p-5">
         <h3 className="font-display text-[1.4rem] font-semibold leading-snug text-forest-800">
