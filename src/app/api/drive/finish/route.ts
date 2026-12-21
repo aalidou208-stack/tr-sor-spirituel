@@ -7,7 +7,7 @@ import { getAccessToken } from "@/lib/drive";
 
 export const dynamic = "force-dynamic";
 
-/** Rend le fichier lisible par toute personne disposant du lien, puis renvoie l'adresse de lecture. */
+/** Rend le fichier lisible par toute personne disposant du lien, puis renvoie les adresses d'affichage. */
 export async function POST(req: Request) {
   const admin = await getCurrentAdmin();
   if (!admin) return NextResponse.json({ error: "Non autorise." }, { status: 401 });
@@ -36,7 +36,10 @@ export async function POST(req: Request) {
         { status: 502 }
       );
     }
-    return NextResponse.json({ url: "https://drive.google.com/file/d/" + fileId + "/preview" });
+    return NextResponse.json({
+      url: "https://drive.google.com/file/d/" + fileId + "/preview",
+      imageUrl: "https://lh3.googleusercontent.com/d/" + fileId + "=w1600",
+    });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }

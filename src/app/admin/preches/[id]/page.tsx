@@ -7,7 +7,7 @@ import { DriveUploadField } from "@/components/admin/DriveUploadField";
 import { saveSermonAction } from "@/lib/actions";
 import { requireAdminPage } from "@/lib/auth";
 import { db } from "@/db";
-import { driveAccounts, sermons } from "@/db/schema";
+import { sermons } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { listPreachers } from "@/lib/queries";
 import { toDatetimeLocal } from "@/lib/format";
@@ -42,9 +42,6 @@ export default async function AdminSermonFormPage({
   const isNew = id === "nouveau";
   const numericId = Number(id);
   const preachers = await listPreachers(false);
-  const accounts = await db
-    .select({ id: driveAccounts.id, email: driveAccounts.email })
-    .from(driveAccounts);
 
   const sermon = !isNew && Number.isFinite(numericId)
     ? (await db.select().from(sermons).where(eq(sermons.id, numericId)).limit(1))[0] ?? null
@@ -162,7 +159,6 @@ export default async function AdminSermonFormPage({
             accept="video/*"
             placeholder="https://youtube.com/watch?v=…"
             defaultValue={sermon?.videoUrl}
-            accounts={accounts}
             hint="Après un envoi vers Drive, la vidéo peut mettre quelques minutes à être lisible, le temps que Google la traite."
           />
 
@@ -172,7 +168,6 @@ export default async function AdminSermonFormPage({
             accept="audio/*"
             placeholder="https://…/audio.mp3"
             defaultValue={sermon?.audioUrl}
-            accounts={accounts}
           />
         </div>
 
@@ -210,15 +205,16 @@ export default async function AdminSermonFormPage({
 
           <div className="rounded-sm border border-sand-200 bg-white p-5">
             <h2 className="eyebrow text-[0.58rem] text-gold-700">Image de couverture</h2>
-            <label className="mt-4 block">
-              <span className="eyebrow text-[0.55rem] text-ink-700">Chemin ou URL</span>
-              <input
+            <div className="mt-4">
+              <DriveUploadField
                 name="coverUrl"
-                defaultValue={sermon?.coverUrl || ""}
-                placeholder="/images/couverture.jpg"
-                className={inputCls}
+                label="Image (lien ou envoi de fichier)"
+                accept="image/*"
+                as="image"
+                placeholder="https://…/couverture.jpg"
+                defaultValue={sermon?.coverUrl}
               />
-            </label>
+            </div>
             <div className="mt-4 aspect-[16/10] w-full overflow-hidden rounded-sm border border-dashed border-sand-300 bg-sand-100">
               {sermon?.coverUrl ? (
                 /* eslint-disable-next-line @next/next/no-img-element */

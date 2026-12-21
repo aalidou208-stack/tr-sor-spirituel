@@ -1,3 +1,4 @@
+import { DriveUploadField } from "@/components/admin/DriveUploadField";
 import type { Metadata } from "next";
 import { ArrowDown, ArrowUp, ImagePlus, Trash2 } from "lucide-react";
 import { Shell } from "@/components/admin/Shell";
@@ -198,15 +199,7 @@ export default async function AdminBannersPage({
                     <ImagePlus className="h-3.5 w-3.5" aria-hidden /> Ajouter une image
                   </p>
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <label className="block">
-                      <span className="eyebrow text-[0.5rem] text-ink-700">Chemin ou URL *</span>
-                      <input
-                        name="url"
-                        required
-                        placeholder="/images/mon-image.jpg"
-                        className="mt-1.5 w-full rounded-sm border border-sand-300 px-3 py-2 text-sm focus:border-gold-600 focus:outline-none"
-                      />
-                    </label>
+                    <DriveUploadField name="url" label="Image (lien ou envoi de fichier) *" accept="image/*" as="image" placeholder="https://.../banniere.jpg" required />
                     <label className="block">
                       <span className="eyebrow text-[0.5rem] text-ink-700">Légende</span>
                       <input

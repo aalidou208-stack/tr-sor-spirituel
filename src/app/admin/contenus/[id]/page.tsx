@@ -1,3 +1,4 @@
+import { DriveUploadField } from "@/components/admin/DriveUploadField";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -163,15 +164,7 @@ export default async function AdminArticleFormPage({
 
           <div className="rounded-sm border border-sand-200 bg-white p-5">
             <h2 className="eyebrow text-[0.58rem] text-gold-700">Image principale</h2>
-            <label className="mt-4 block">
-              <span className="eyebrow text-[0.55rem] text-ink-700">Chemin ou URL</span>
-              <input
-                name="coverUrl"
-                defaultValue={article?.coverUrl || ""}
-                placeholder="/images/article.jpg"
-                className={inputCls}
-              />
-            </label>
+            <DriveUploadField name="coverUrl" label="Image principale (lien ou envoi de fichier)" accept="image/*" as="image" placeholder="https://.../article.jpg" defaultValue={article?.coverUrl || ""} />
             <div className="mt-4 aspect-[16/9] w-full overflow-hidden rounded-sm border border-dashed border-sand-300 bg-sand-100">
               {article?.coverUrl ? (
                 /* eslint-disable-next-line @next/next/no-img-element */

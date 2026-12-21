@@ -1,3 +1,4 @@
+import { DriveUploadField } from "@/components/admin/DriveUploadField";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, FileText, Film, Trash2 } from "lucide-react";
@@ -71,15 +72,7 @@ export default async function AdminMediaPage({
             </select>
           </label>
 
-          <label className="block">
-            <span className="eyebrow text-[0.55rem] text-ink-700">Chemin ou URL *</span>
-            <input
-              name="url"
-              required
-              placeholder="/images/photo.jpg ou /documents/…pdf"
-              className="mt-1.5 w-full rounded-sm border border-sand-300 px-3.5 py-2.5 text-sm focus:border-gold-600 focus:outline-none"
-            />
-          </label>
+          <DriveUploadField name="url" label="Fichier (lien ou envoi : photo, PDF, video) *" accept="image/*,application/pdf,video/*" as="auto" placeholder="https://.../fichier" required />
 
           <label className="block">
             <span className="eyebrow text-[0.55rem] text-ink-700">Légende</span>
