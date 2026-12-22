@@ -34,9 +34,12 @@ export default async function AdminSermonsPage({
     >
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <Notice searchParams={sp} basePath="/admin/preches" />
+        <Link href="/admin/preches/multiple" className="ml-auto rounded-full border border-forest-700 px-5 py-2.5 text-sm text-forest-700">
+          Ajouter plusieurs audios
+        </Link>
         <Link
           href="/admin/preches/nouveau"
-          className="eyebrow ml-auto inline-flex items-center gap-2 rounded-full bg-forest-800 px-5 py-2.5 text-[0.6rem] text-gold-300 transition-colors hover:bg-forest-700"
+          className="eyebrow inline-flex items-center gap-2 rounded-full bg-forest-800 px-5 py-2.5 text-[0.6rem] text-gold-300 transition-colors hover:bg-forest-700"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden /> Nouveau prêche
         </Link>
