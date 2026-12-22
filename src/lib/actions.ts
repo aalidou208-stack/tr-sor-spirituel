@@ -472,7 +472,9 @@ export async function submitCommentAction(formData: FormData): Promise<void> {
   const targetId = Number(str(formData.get("targetId")) || 0);
   const author = str(formData.get("author"));
   const content = str(formData.get("content"));
-  const back = str(formData.get("back")) || "/";
+  const retour = str(formData.get("back"));
+  // uniquement une page du site, jamais une adresse externe
+  const back = /^\/[a-z0-9\-_/]*$/i.test(retour) && !retour.startsWith("//") ? retour : "/";
   if (str(formData.get("website"))) redirect(`${back}?comment=1`);
   if (!targetId) fail(back, "Publication introuvable.");
   if (!author || !content) fail(back, "Nom et commentaire obligatoires.");

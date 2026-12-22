@@ -17,11 +17,11 @@ export async function GET() {
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
+    console.error(error);
     return NextResponse.json(
       {
         status: "degraded",
         service: "tresorspirituel",
-        error: (error as Error).message,
         timestamp: new Date().toISOString(),
       },
       { status: 503 }

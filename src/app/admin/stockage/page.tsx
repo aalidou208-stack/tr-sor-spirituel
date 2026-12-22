@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Shell } from "@/components/admin/Shell";
+import { BoutonConfirmer } from "@/components/admin/BoutonConfirmer";
 import { Notice } from "@/components/admin/Notice";
 import { requireAdminPage } from "@/lib/auth";
 import { db } from "@/db";
@@ -42,12 +43,12 @@ export default async function AdminStoragePage({
               <span className="text-sm text-ink-900">{a.email}</span>
               <form action={disconnectDriveAction}>
                 <input type="hidden" name="id" value={a.id} />
-                <button
-                  type="submit"
+                <BoutonConfirmer
+                  message="Retirer ce compte ? Les fichiers envoyés avec lui risquent de ne plus se lire sur le site."
                   className="eyebrow rounded-full border border-sand-300 px-4 py-2 text-[0.55rem] text-ink-700 hover:border-forest-700"
                 >
                   Retirer
-                </button>
+                </BoutonConfirmer>
               </form>
             </li>
           ))}

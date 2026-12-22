@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { articles } from "@/db/schema";
 import { ArticleView } from "@/components/site/ArticleView";
 import { SECTIONS } from "@/lib/sections";
+import { peutVoir } from "@/lib/visibilite";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,7 @@ async function load(slug: string) {
     .from(articles)
     .where(and(eq(articles.slug, slug), eq(articles.section, "histoire")))
     .limit(1);
-  return row ?? null;
+  return row && (await peutVoir(row)) ? row : null;
 }
 
 export async function generateMetadata({

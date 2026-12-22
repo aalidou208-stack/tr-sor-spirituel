@@ -9,15 +9,14 @@ import { SectionHeading } from "@/components/site/SectionHeading";
 import { ShareButtons } from "@/components/site/ShareButtons";
 import { formatDate } from "@/lib/format";
 import { getSermon, getSettings, incrementViews, relatedSermons } from "@/lib/queries";
+import { peutVoir } from "@/lib/visibilite";
 
 export const dynamic = "force-dynamic";
 
 async function load(slug: string) {
   const sermon = await getSermon(slug);
   if (!sermon) return null;
-  if (sermon.status === "draft") return null;
-  if (sermon.publishedAt && sermon.publishedAt.getTime() > Date.now()) return null;
-  return sermon;
+  return (await peutVoir(sermon)) ? sermon : null;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
