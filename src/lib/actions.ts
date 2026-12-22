@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import {
   admins,
@@ -18,6 +18,8 @@ import {
 } from "@/db/schema";
 import {
   clearSessionCookie,
+  clientIp,
+  isFormFlooded,
   getCurrentAdmin,
   isLoginBlocked,
   isSuperAdmin,
@@ -78,7 +80,8 @@ export async function loginAction(formData: FormData): Promise<void> {
   const password = str(formData.get("password"));
   if (!email || !password) fail("/admin/login", "Adresse e-mail et mot de passe requis.");
 
-  if (await isLoginBlocked(email)) {
+  const ip = await clientIp();
+  if (await isLoginBlocked(email, ip)) {
     fail("/admin/login", "Trop de tentatives. Réessayez dans quelques minutes.");
   }
 
@@ -89,7 +92,7 @@ export async function loginAction(formData: FormData): Promise<void> {
     .limit(1);
 
   const valid = Boolean(admin && admin.active && verifyPassword(password, admin.passwordHash));
-  await recordLoginAttempt(email, "web", valid);
+  await recordLoginAttempt(email, ip, valid);
   if (!valid || !admin) fail("/admin/login", "Identifiants incorrects.");
 
   await db
@@ -194,7 +197,9 @@ export async function deleteSermonAction(formData: FormData): Promise<void> {
   const id = Number(str(formData.get("id")));
   if (!id) fail("/admin/preches", "Identifiant invalide.");
   try {
-    await db.delete(comments).where(eq(comments.targetId, id));
+    await db
+      .delete(comments)
+      .where(and(eq(comments.targetType, "sermon"), eq(comments.targetId, id)));
     await db.delete(sermons).where(eq(sermons.id, id));
   } catch (e) {
     fail("/admin/preches", `Suppression impossible : ${(e as Error).message}`);
@@ -422,9 +427,14 @@ export async function submitContactAction(formData: FormData): Promise<void> {
   const name = str(formData.get("name"));
   const email = str(formData.get("email"));
   const body = str(formData.get("body"));
+  // champ piège : seul un robot le remplit
+  if (str(formData.get("website"))) redirect("/contact?sent=1");
   if (!name || !email || !body) fail("/contact", "Nom, e-mail et message sont obligatoires.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail("/contact", "Adresse e-mail invalide.");
   if (body.length < 10) fail("/contact", "Votre message est trop court.");
+  if (await isFormFlooded("contact", 5)) {
+    fail("/contact", "Trop d'envois. Réessayez dans quelques minutes.");
+  }
   try {
     await db.insert(messages).values({
       name: name.slice(0, 160),
@@ -448,10 +458,14 @@ export async function submitCommentAction(formData: FormData): Promise<void> {
   const author = str(formData.get("author"));
   const content = str(formData.get("content"));
   const back = str(formData.get("back")) || "/";
+  if (str(formData.get("website"))) redirect(`${back}?comment=1`);
   if (!targetId) fail(back, "Publication introuvable.");
   if (!author || !content) fail(back, "Nom et commentaire obligatoires.");
   const flag = await db.select().from(settings).where(eq(settings.key, "comments_enabled"));
   if (flag[0]?.value !== "1") fail(back, "Les commentaires sont désactivés.");
+  if (await isFormFlooded("commentaire", 10)) {
+    fail(back, "Trop d'envois. Réessayez dans quelques minutes.");
+  }
   try {
     await db.insert(comments).values({
       targetType,
@@ -548,9 +562,9 @@ export async function createAdminAction(formData: FormData): Promise<void> {
   const password = str(formData.get("password"));
   if (!name || !email) fail("/admin/parametres", "Nom et adresse e-mail obligatoires.");
   if (password.length < 10) fail("/admin/parametres", "Le mot de passe doit contenir au moins 10 caractères.");
+  const existing = await db.select().from(admins).where(eq(admins.email, email)).limit(1);
+  if (existing.length) fail("/admin/parametres", "Cette adresse e-mail existe déjà.");
   try {
-    const existing = await db.select().from(admins).where(eq(admins.email, email)).limit(1);
-    if (existing.length) fail("/admin/parametres", "Cette adresse e-mail existe déjà.");
     await db.insert(admins).values({
       name,
       email,

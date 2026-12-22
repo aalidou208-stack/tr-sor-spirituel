@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import { Shell } from "@/components/admin/Shell";
+import { BoutonSupprimer } from "@/components/admin/BoutonSupprimer";
 import { Notice } from "@/components/admin/Notice";
 import { deleteSermonAction } from "@/lib/actions";
 import { requireAdminPage } from "@/lib/auth";
@@ -99,12 +100,7 @@ export default async function AdminSermonsPage({
                       </Link>
                       <form action={deleteSermonAction}>
                         <input type="hidden" name="id" value={s.id} />
-                        <button
-                          type="submit"
-                          className="inline-flex items-center gap-1.5 rounded-full border border-sand-300 px-3 py-1.5 text-[0.7rem] text-red-700 transition-colors hover:border-red-400 hover:bg-red-50"
-                        >
-                          <Trash2 className="h-3 w-3" aria-hidden /> Supprimer
-                        </button>
+                        <BoutonSupprimer titre={s.title} />
                       </form>
                     </div>
                   </td>

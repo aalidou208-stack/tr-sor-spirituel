@@ -60,6 +60,7 @@ export async function CommentSection({
           </ul>
 
           <form action={submitCommentAction} className="mt-6 rounded-sm border border-sand-200 bg-sand-100 p-5">
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
             <input type="hidden" name="targetType" value={targetType} />
             <input type="hidden" name="targetId" value={targetId} />
             <input type="hidden" name="back" value={back} />

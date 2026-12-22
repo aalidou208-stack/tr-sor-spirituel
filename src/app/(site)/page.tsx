@@ -281,11 +281,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
       {/* bandeau de service */}
       <section className="mx-auto mt-16 max-w-none px-4 sm:px-6 lg:mt-24">
-        <div className="grid gap-px overflow-hidden rounded-sm border border-sand-200 bg-sand-200 sm:grid-cols-3">
+        <div className="grid gap-px overflow-hidden rounded-sm border border-sand-200 bg-sand-200 sm:grid-cols-2">
           {[
             { icon: <BookOpen className="h-4 w-4" />, t: "Recherche globale", d: "Retrouvez un prêche, un article ou un prédicateur en une saisie.", href: "/recherche" },
             { icon: <CalendarClock className="h-4 w-4" />, t: "Contenus datés", d: "Chaque publication indique sa date, son thème et son origine.", href: "/preches" },
-            { icon: <Users className="h-4 w-4" />, t: "Administration complète", d: "Bannières, prêches, articles et galeries gérés depuis un tableau de bord.", href: "/admin" },
           ].map((f) => (
             <Link key={f.t} href={f.href} className="group bg-white p-6 transition-colors hover:bg-sand-100">
               <span className="text-gold-600">{f.icon}</span>

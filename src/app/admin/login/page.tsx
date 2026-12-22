@@ -57,7 +57,7 @@ export default async function LoginPage({
                 name="email"
                 required
                 autoComplete="username"
-                placeholder="admin@tresorspirituel.bf"
+                placeholder="votre adresse e-mail"
                 className="mt-1.5 w-full rounded-sm border border-sand-300 bg-white px-3.5 py-3 text-sm focus:border-gold-600 focus:outline-none"
               />
             </label>

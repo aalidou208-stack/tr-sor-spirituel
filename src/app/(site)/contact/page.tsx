@@ -77,6 +77,7 @@ export default async function ContactPage({
           )}
 
           <form action={submitContactAction} className="rounded-sm border border-sand-200 bg-white p-6">
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="block">
                 <span className="eyebrow text-[0.58rem] text-ink-700">Nom complet *</span>

@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, gte } from "drizzle-orm";
 import { db } from "@/db";
 import { admins, loginAttempts } from "@/db/schema";
 import type { Admin } from "@/db/schema";
@@ -85,17 +85,51 @@ export function isSuperAdmin(admin: Admin | null): boolean {
 /* ------------------------- limitation des tentatives ---------------- */
 
 const WINDOW_MS = 15 * 60 * 1000;
-const MAX_ATTEMPTS = 6;
+const MAX_ATTEMPTS = 6; // par adresse IP
+const MAX_ATTEMPTS_TOTAL = 50; // toutes adresses IP confondues
 
-export async function isLoginBlocked(email: string): Promise<boolean> {
+export async function clientIp(): Promise<string> {
+  const h = await headers();
+  const ip = h.get("x-real-ip") || h.get("x-forwarded-for")?.split(",")[0] || "inconnue";
+  return ip.trim().slice(0, 64);
+}
+
+export async function isLoginBlocked(email: string, ip: string): Promise<boolean> {
   const since = new Date(Date.now() - WINDOW_MS);
   const rows = await db
     .select()
     .from(loginAttempts)
     .where(
-      and(eq(loginAttempts.email, email), eq(loginAttempts.success, false))
+      and(
+        eq(loginAttempts.email, email),
+        eq(loginAttempts.success, false),
+        gte(loginAttempts.createdAt, since)
+      )
     );
-  return rows.filter((r) => r.createdAt >= since).length >= MAX_ATTEMPTS;
+  return (
+    rows.filter((r) => r.ip === ip).length >= MAX_ATTEMPTS ||
+    rows.length >= MAX_ATTEMPTS_TOTAL
+  );
+}
+
+/** Limite les formulaires publics : "max" envois par IP sur 15 minutes. */
+export async function isFormFlooded(form: string, max: number): Promise<boolean> {
+  const ip = await clientIp();
+  const key = `form:${form}`;
+  const since = new Date(Date.now() - WINDOW_MS);
+  const rows = await db
+    .select({ id: loginAttempts.id })
+    .from(loginAttempts)
+    .where(
+      and(
+        eq(loginAttempts.email, key),
+        eq(loginAttempts.ip, ip),
+        gte(loginAttempts.createdAt, since)
+      )
+    );
+  if (rows.length >= max) return true;
+  await db.insert(loginAttempts).values({ email: key, ip, success: true });
+  return false;
 }
 
 export async function recordLoginAttempt(
