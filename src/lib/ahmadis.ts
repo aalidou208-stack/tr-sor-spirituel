@@ -3,6 +3,8 @@ import { db } from "@/db";
 
 export const GROUPES = ["Khuddam", "Atfal", "Lajna", "Nasirat", "Ansarullah", "Enfants (moins de 7 ans)"];
 
+export const numero = (id: number) => "TS-" + String(id).padStart(6, "0");
+
 export function age(naissance: string): number {
   const n = new Date(naissance);
   const j = new Date();

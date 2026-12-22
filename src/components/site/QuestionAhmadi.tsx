@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
-import { inscrireAction } from "@/lib/ahmadis-actions";
+import { inscrireAction, retrouverAction } from "@/lib/ahmadis-actions";
 
 const CLE = "ts-ahmadi";
 const champ = "w-full rounded-sm border border-sand-300 bg-white px-3 py-2.5 text-base text-ink-900";
@@ -18,9 +18,10 @@ function lire(): string | null {
 
 export function QuestionAhmadi() {
   const pathname = usePathname();
-  const [etat, setEtat] = useState<"rien" | "question" | "formulaire" | "merci">("rien");
+  const [etat, setEtat] = useState<"rien" | "question" | "formulaire" | "connexion" | "merci">("rien");
   const [erreur, setErreur] = useState("");
   const [envoi, setEnvoi] = useState(false);
+  const [monNumero, setMonNumero] = useState("");
   const fenetre = useRef<HTMLDivElement>(null);
   const exclu = pathname.startsWith("/admin");
 
@@ -64,15 +65,44 @@ export function QuestionAhmadi() {
     e.preventDefault();
     setErreur("");
     setEnvoi(true);
-    const r = await inscrireAction(new FormData(e.currentTarget)).catch(() => ({
+    const r: { ok: boolean; erreur?: string; numero?: string } = await inscrireAction(new FormData(e.currentTarget)).catch(() => ({
       ok: false,
       erreur: "Connexion impossible, réessayez.",
     }));
     setEnvoi(false);
     if (!r.ok) return setErreur(r.erreur || "Erreur.");
+    reussir(r.numero);
+  }
+
+  function reussir(n?: string) {
     repondre("inscrit");
+    setMonNumero(n || "");
     setEtat("merci");
   }
+
+  async function retrouver(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setErreur("");
+    setEnvoi(true);
+    const saisie = String(new FormData(e.currentTarget).get("saisie") || "");
+    const r: { ok: boolean; erreur?: string; numero?: string } = await retrouverAction(saisie).catch(() => ({
+      ok: false,
+      erreur: "Connexion impossible, réessayez.",
+    }));
+    setEnvoi(false);
+    if (!r.ok) return setErreur(r.erreur || "Erreur.");
+    reussir(r.numero);
+  }
+
+  const dejaInscrit = (
+    <button
+      type="button"
+      onClick={() => { setErreur(""); setEtat("connexion"); }}
+      className="mt-4 w-full text-sm font-semibold text-forest-800 underline"
+    >
+      Je suis déjà enregistré
+    </button>
+  );
 
   if (!visible) return null;
 
@@ -90,12 +120,14 @@ export function QuestionAhmadi() {
                 Non
               </button>
             </div>
+            {dejaInscrit}
           </div>
         )}
 
         {etat === "formulaire" && (
           <form onSubmit={envoyer} className="space-y-3">
             <p className="font-display text-2xl font-semibold text-forest-800">Enregistrez-vous pour continuer</p>
+            {dejaInscrit}
             <input name="lastName" required placeholder="Nom *" className={champ} />
             <input name="firstName" required placeholder="Prénom *" className={champ} />
             <label className="block text-sm">
@@ -128,9 +160,30 @@ export function QuestionAhmadi() {
           </form>
         )}
 
+        {etat === "connexion" && (
+          <form onSubmit={retrouver} className="space-y-3">
+            <p className="font-display text-2xl font-semibold text-forest-800">Déjà enregistré</p>
+            <input name="saisie" required placeholder="Numéro TS-000000 ou numéro WhatsApp" className={champ} />
+            {erreur && <p className="text-sm text-red-700">{erreur}</p>}
+            <button type="submit" disabled={envoi} className="w-full rounded-full bg-forest-800 py-3 text-white disabled:opacity-60">
+              {envoi ? "Vérification…" : "Continuer"}
+            </button>
+            <button type="button" onClick={() => { setErreur(""); setEtat(lire() === "oui" ? "formulaire" : "question"); }} className="w-full text-sm text-ink-500 underline">
+              Retour
+            </button>
+          </form>
+        )}
+
         {etat === "merci" && (
           <div className="text-center">
             <p className="font-display text-2xl text-forest-800">Merci, vous êtes enregistré. JazakAllah !</p>
+            {monNumero && (
+              <>
+                <p className="mt-4 text-sm">Votre numéro d'identification :</p>
+                <p className="select-all text-3xl font-bold text-forest-800">{monNumero}</p>
+                <p className="mt-2 text-sm text-ink-500">Notez-le ou faites une capture d'écran.</p>
+              </>
+            )}
             <button type="button" onClick={() => setEtat("rien")} className="mt-5 rounded-full bg-forest-800 px-8 py-3 text-white">
               Continuer
             </button>

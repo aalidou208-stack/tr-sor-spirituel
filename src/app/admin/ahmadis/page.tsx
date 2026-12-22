@@ -5,7 +5,7 @@ import { Notice } from "@/components/admin/Notice";
 import { db } from "@/db";
 import { recensement } from "@/db/schema";
 import { isSuperAdmin, requireAdminPage } from "@/lib/auth";
-import { GROUPES, age, groupe, preparerTable } from "@/lib/ahmadis";
+import { GROUPES, age, groupe, numero, preparerTable } from "@/lib/ahmadis";
 import { deleteAhmadiAction } from "@/lib/ahmadis-actions";
 
 export const dynamic = "force-dynamic";
@@ -33,7 +33,7 @@ export default async function AhmadisPage({
     );
   const q = (sp.q || "").trim().toLowerCase();
   const filtres = tous.filter((p) =>
-    !q || [p.lastName, p.firstName, p.country, p.region, p.jamaat, p.whatsapp].join(" ").toLowerCase().includes(q)
+    !q || [numero(p.id), p.lastName, p.firstName, p.country, p.region, p.jamaat, p.whatsapp].join(" ").toLowerCase().includes(q)
   );
   const sections = GROUPES.filter((g) => !sp.groupe || sp.groupe === g);
   const pastille = (actif: boolean) =>
@@ -68,6 +68,7 @@ export default async function AhmadisPage({
               {liste.map((p) => (
                 <article key={p.id} className="rounded-sm border border-sand-200 bg-white p-4 text-sm">
                   <p className="font-semibold">{p.lastName.toUpperCase()} {p.firstName}</p>
+                  <p className="font-mono text-forest-700">{numero(p.id)}</p>
                   <p className="text-ink-500">
                     {p.sex === "H" ? "Homme" : "Femme"} · {age(p.birthDate)} ans · né(e) le {p.birthDate.split("-").reverse().join("/")}
                   </p>

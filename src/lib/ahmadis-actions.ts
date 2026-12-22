@@ -1,13 +1,14 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, count, eq, gte, sql } from "drizzle-orm";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { recensement } from "@/db/schema";
+import { loginAttempts, recensement } from "@/db/schema";
 import { getCurrentAdmin, isSuperAdmin } from "@/lib/auth";
-import { preparerTable } from "@/lib/ahmadis";
+import { numero, preparerTable } from "@/lib/ahmadis";
 
-export async function inscrireAction(formData: FormData): Promise<{ ok: boolean; erreur?: string }> {
+export async function inscrireAction(formData: FormData): Promise<{ ok: boolean; erreur?: string; numero?: string }> {
   const t = (k: string, max: number) => String(formData.get(k) || "").trim().slice(0, max);
   if (t("site", 50)) return { ok: false, erreur: "Envoi refusé." }; // piege anti-robot
   const v = {
@@ -38,10 +39,48 @@ export async function inscrireAction(formData: FormData): Promise<{ ok: boolean;
       .from(recensement)
       .where(and(eq(recensement.whatsapp, v.whatsapp), eq(recensement.firstName, v.firstName), eq(recensement.lastName, v.lastName)))
       .limit(1);
-    if (!deja.length) await db.insert(recensement).values(v);
-    return { ok: true };
+    const [fiche] = deja.length ? deja : await db.insert(recensement).values(v).returning({ id: recensement.id });
+    return { ok: true, numero: numero(fiche.id) };
   } catch {
     return { ok: false, erreur: "Enregistrement impossible, réessayez." };
+  }
+}
+
+/** Reconnexion avec le numero d'identification ou le numero WhatsApp. */
+export async function retrouverAction(saisie: string): Promise<{ ok: boolean; erreur?: string; numero?: string }> {
+  const texte = String(saisie || "").trim().slice(0, 40);
+  const ident = texte.match(/^(?:TS[\s-]*)?(\d{1,6})$/i);
+  const chiffres = texte.replace(/\D/g, "").replace(/^00/, "");
+  if (!ident && chiffres.length < 8) return { ok: false, erreur: "Numéro invalide." };
+  try {
+    await preparerTable();
+    // Limite les essais pour empecher de tester des numeros en serie.
+    const ip = ((await headers()).get("x-forwarded-for") || "inconnu").split(",")[0].trim().slice(0, 64);
+    const [essais] = await db
+      .select({ n: count() })
+      .from(loginAttempts)
+      .where(
+        and(
+          eq(loginAttempts.email, "recensement"),
+          eq(loginAttempts.ip, ip),
+          gte(loginAttempts.createdAt, sql`now() - interval '1 hour'`)
+        )
+      );
+    if (Number(essais.n) >= 10) return { ok: false, erreur: "Trop d'essais. Réessayez dans une heure." };
+    const [fiche] = await db
+      .select({ id: recensement.id })
+      .from(recensement)
+      .where(
+        ident
+          ? eq(recensement.id, Number(ident[1]))
+          : sql`right(regexp_replace(${recensement.whatsapp}, '[^0-9]', '', 'g'), ${chiffres.length}::int) = ${chiffres}`
+      )
+      .limit(1);
+    await db.insert(loginAttempts).values({ email: "recensement", ip, success: Boolean(fiche) });
+    if (!fiche) return { ok: false, erreur: "Aucun enregistrement ne correspond." };
+    return { ok: true, numero: numero(fiche.id) };
+  } catch {
+    return { ok: false, erreur: "Vérification impossible, réessayez." };
   }
 }
 
