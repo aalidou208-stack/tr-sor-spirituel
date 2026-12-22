@@ -84,6 +84,15 @@ export async function retrouverAction(saisie: string): Promise<{ ok: boolean; er
   }
 }
 
+/** La fiche existe-t-elle encore ? */
+export async function existeAction(ident: string): Promise<boolean> {
+  const id = Number(String(ident).replace(/\D/g, ""));
+  if (!id || id > 999999) return false;
+  await preparerTable();
+  const [fiche] = await db.select({ id: recensement.id }).from(recensement).where(eq(recensement.id, id)).limit(1);
+  return Boolean(fiche);
+}
+
 export async function deleteAhmadiAction(formData: FormData): Promise<void> {
   const admin = await getCurrentAdmin();
   if (!admin || !isSuperAdmin(admin)) redirect("/admin/login");

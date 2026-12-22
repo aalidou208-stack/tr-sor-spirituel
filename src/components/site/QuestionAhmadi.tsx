@@ -3,14 +3,15 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
-import { inscrireAction, retrouverAction } from "@/lib/ahmadis-actions";
+import { existeAction, inscrireAction, retrouverAction } from "@/lib/ahmadis-actions";
 
 const CLE = "ts-ahmadi";
+const CLE_NUMERO = "ts-ahmadi-numero";
 const champ = "w-full rounded-sm border border-sand-300 bg-white px-3 py-2.5 text-base text-ink-900";
 
-function lire(): string | null {
+function lire(cle: string = CLE): string | null {
   try {
-    return localStorage.getItem(CLE);
+    return localStorage.getItem(cle);
   } catch {
     return null;
   }
@@ -27,13 +28,39 @@ export function QuestionAhmadi() {
 
   useEffect(() => {
     const reponse = lire();
-    if (reponse === "non" || reponse === "inscrit") return;
+    if (reponse === "non") return;
     if (reponse === "oui") {
       setEtat("formulaire");
       return;
     }
-    const t = setTimeout(() => setEtat("question"), 5000);
-    return () => clearTimeout(t);
+    let t: ReturnType<typeof setTimeout> | undefined;
+    let annule = false;
+    const demander = () => {
+      if (!annule) t = setTimeout(() => setEtat("question"), 5000);
+    };
+    if (reponse === "inscrit") {
+      // Fiche supprimee par l'admin : la question est reposee.
+      const n = lire(CLE_NUMERO);
+      const verification = n ? existeAction(n) : Promise.resolve(false);
+      verification
+        .then((existe) => {
+          if (existe || annule) return;
+          try {
+            localStorage.removeItem(CLE);
+            localStorage.removeItem(CLE_NUMERO);
+          } catch {
+            // stockage indisponible
+          }
+          demander();
+        })
+        .catch(() => {}); // pas de connexion : on ne bloque pas
+    } else {
+      demander();
+    }
+    return () => {
+      annule = true;
+      clearTimeout(t);
+    };
   }, []);
 
   const visible = etat !== "rien" && !exclu;
@@ -76,6 +103,11 @@ export function QuestionAhmadi() {
 
   function reussir(n?: string) {
     repondre("inscrit");
+    try {
+      if (n) localStorage.setItem(CLE_NUMERO, n);
+    } catch {
+      // stockage indisponible
+    }
     setMonNumero(n || "");
     setEtat("merci");
   }
