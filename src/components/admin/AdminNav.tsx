@@ -24,6 +24,7 @@ const ITEMS = [
   { href: "/admin/medias", label: "Médias & galeries", icon: GalleryHorizontal },
   { href: "/admin/messages", label: "Messages", icon: Inbox },
   { href: "/admin/commentaires", label: "Commentaires", icon: MessageSquare },
+  { href: "/admin/ahmadis", label: "Recensement des Ahmadis", icon: Users },
   { href: "/admin/parametres", label: "Paramètres", icon: Settings },
 ];
 
