@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Recensement des Ahmadis", robots: { 
 export default async function AhmadisPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; groupe?: string; pays?: string; saved?: string }>;
+  searchParams: Promise<{ q?: string; groupe?: string; pays?: string; region?: string; saved?: string }>;
 }) {
   const admin = await requireAdminPage();
   const sp = await searchParams;
@@ -42,7 +42,15 @@ export default async function AhmadisPage({
     parPays.set(k, entree);
   }
   const pays = sp.pays ? parPays.get(sp.pays) : undefined;
-  const base = pays ? pays.liste : tous;
+  const parRegion = new Map<string, { nom: string; liste: typeof tous }>();
+  for (const p of pays?.liste ?? []) {
+    const k = cle(p.region);
+    const entree = parRegion.get(k) ?? { nom: p.region.trim(), liste: [] as typeof tous };
+    entree.liste.push(p);
+    parRegion.set(k, entree);
+  }
+  const region = sp.region ? parRegion.get(sp.region) : undefined;
+  const base = region ? region.liste : pays ? pays.liste : tous;
 
   const q = (sp.q || "").trim().toLowerCase();
   const filtres = base.filter((p) =>
@@ -53,8 +61,9 @@ export default async function AhmadisPage({
     `rounded-full border px-4 py-2 text-sm ${actif ? "bg-forest-800 text-white" : "border-sand-300 bg-white"}`;
   const lien = (groupeChoisi?: string) =>
     `/admin/ahmadis?pays=${encodeURIComponent(sp.pays || "")}` +
+    (region ? `&region=${encodeURIComponent(sp.region || "")}` : "") +
     (groupeChoisi ? `&groupe=${encodeURIComponent(groupeChoisi)}` : "");
-  const detail = Boolean(pays || q);
+  const detail = Boolean(region || q || sp.groupe);
 
   return (
     <Shell admin={admin} title="Recensement des Ahmadis" subtitle={`${tous.length} inscrit(s) · registre confidentiel`}>
@@ -62,13 +71,18 @@ export default async function AhmadisPage({
 
       {pays && (
         <>
-          <Link href="/admin/ahmadis" className="mb-3 inline-block text-sm underline">← Tous les pays</Link>
-          <h2 className="mb-4 font-display text-3xl font-semibold text-forest-800">{pays.nom} : {pays.liste.length}</h2>
+          <div className="mb-3 flex gap-4 text-sm underline">
+            <Link href="/admin/ahmadis">← Tous les pays</Link>
+            {(region || sp.groupe) && (
+              <Link href={`/admin/ahmadis?pays=${encodeURIComponent(sp.pays || "")}`}>← Régions : {pays.nom}</Link>
+            )}
+          </div>
+          <h2 className="mb-4 font-display text-3xl font-semibold text-forest-800">{pays.nom}{region ? ` · ${region.nom}` : ""} : {base.length}</h2>
           <div className="mb-4 flex flex-wrap gap-2">
-            <Link href={lien()} className={pastille(!sp.groupe)}>Tous : {pays.liste.length}</Link>
+            <Link href={lien()} className={pastille(!sp.groupe)}>Tous : {base.length}</Link>
             {GROUPES.map((g) => (
               <Link key={g} href={lien(g)} className={pastille(sp.groupe === g)}>
-                {g} : {pays.liste.filter((p) => p.groupe === g).length}
+                {g} : {base.filter((p) => p.groupe === g).length}
               </Link>
             ))}
           </div>
@@ -77,12 +91,26 @@ export default async function AhmadisPage({
 
       <form method="get" className="mb-6 flex max-w-md gap-2">
         {pays && <input type="hidden" name="pays" value={sp.pays} />}
+        {region && <input type="hidden" name="region" value={sp.region} />}
         {sp.groupe && <input type="hidden" name="groupe" value={sp.groupe} />}
         <input type="search" name="q" defaultValue={sp.q || ""} placeholder="Nom, région, jama'at, numéro…" className="w-full rounded-sm border border-sand-300 bg-white px-3 py-2.5 text-sm" />
         <button type="submit" className="rounded-full border border-forest-700 px-5 text-sm">Chercher</button>
       </form>
 
-      {!detail && (
+      {pays && !detail && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[...parRegion.entries()]
+            .sort((a, b) => a[1].nom.localeCompare(b[1].nom, "fr"))
+            .map(([k, v]) => (
+              <Link key={k} href={`/admin/ahmadis?pays=${encodeURIComponent(sp.pays || "")}&region=${encodeURIComponent(k)}`} className="rounded-sm border border-sand-200 bg-white p-5 hover:border-gold-600">
+                <p className="font-display text-2xl font-semibold text-forest-800">{v.nom}</p>
+                <p className="text-sm text-ink-500">{v.liste.length} inscrit(s) · Voir les détails →</p>
+              </Link>
+            ))}
+        </div>
+      )}
+
+      {!pays && !detail && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[...parPays.entries()]
             .sort((a, b) => a[1].nom.localeCompare(b[1].nom, "fr"))
