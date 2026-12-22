@@ -130,6 +130,7 @@ export type SermonFilters = {
   from?: string;
   to?: string;
   page?: number;
+  perPage?: number;
 };
 
 export type SermonRow = {
@@ -206,8 +207,8 @@ export async function listSermons(f: SermonFilters = {}) {
     .leftJoin(preachers, eq(preachers.id, sermons.preacherId))
     .where(where)
     .orderBy(desc(sermons.publishedAt), desc(sermons.id))
-    .limit(SERMONS_PER_PAGE)
-    .offset((page - 1) * SERMONS_PER_PAGE);
+    .limit(f.perPage ?? SERMONS_PER_PAGE)
+    .offset((page - 1) * (f.perPage ?? SERMONS_PER_PAGE));
 
   const categories = await db
     .selectDistinct({ category: sermons.category })
@@ -219,7 +220,7 @@ export async function listSermons(f: SermonFilters = {}) {
     items: rows as SermonRow[],
     total,
     page,
-    pages: Math.max(1, Math.ceil(total / SERMONS_PER_PAGE)),
+    pages: Math.max(1, Math.ceil(total / (f.perPage ?? SERMONS_PER_PAGE))),
     categories: categories.map((c) => c.category).filter(Boolean) as string[],
   };
 }

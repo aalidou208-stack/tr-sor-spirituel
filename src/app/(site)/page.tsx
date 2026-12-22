@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { ArrowRight, BookOpen, CalendarClock, Landmark, Users } from "lucide-react";
 import { Banner } from "@/components/site/Banner";
 import {
@@ -24,19 +24,20 @@ export const dynamic = "force-dynamic";
 const sectionPath = (s: string) =>
   s === "histoire" ? "/histoire" : s === "mka" ? "/mka" : s === "ansar" ? "/ansarullah" : "/actualites";
 
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
+  const page = Math.max(1, Math.floor(Number((await searchParams).p)) || 1);
   const [homeBanner, mkaBanner, ansarBanner, preachers, sermons, histoire, actualites] =
     await Promise.all([
       getBanner("home"),
       getBanner("mka"),
       getBanner("ansar"),
       listPreachers(),
-      listSermons({ page: 1 }),
+      listSermons({ page, perPage: 6 }),
       listArticles({ section: "histoire", page: 1 }),
       listArticles({ section: "actualites", page: 1 }),
     ]);
 
-  const latest = sermons.items.slice(0, 6);
+  const latest = sermons.items;
   const featuredArticle = histoire.items[0];
   const sideArticles = histoire.items.slice(1, 4);
 
@@ -67,7 +68,7 @@ export default async function HomePage() {
       </section>
 
       {/* 02 — Derniers prêches */}
-      <section className="mx-auto max-w-none px-4 pt-16 sm:px-6 lg:pt-24">
+      <section id="derniers-preches" className="mx-auto max-w-none px-4 pt-16 sm:px-6 lg:pt-24">
         <SectionHeading
           index="02"
           eyebrow="Derniers prêches"
@@ -88,6 +89,21 @@ export default async function HomePage() {
             </p>
           )}
         </div>
+        <nav aria-label="Feuilleter les prêches" className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          {page > 1 && (
+            <Link href={`/?p=${Math.min(page - 1, sermons.pages)}`} scroll={false} className="rounded-full border border-forest-700 px-5 py-2.5 text-sm text-forest-700 hover:bg-forest-100">
+              Précédent
+            </Link>
+          )}
+          {page < sermons.pages && (
+            <Link href={`/?p=${page + 1}`} scroll={false} className="rounded-full border border-forest-700 px-5 py-2.5 text-sm text-forest-700 hover:bg-forest-100">
+              Suivant
+            </Link>
+          )}
+          <Link href="/preches" className="rounded-full bg-forest-800 px-5 py-2.5 text-sm text-gold-300">
+            Voir tout
+          </Link>
+        </nav>
       </section>
 
       {/* 03 — Histoire */}
