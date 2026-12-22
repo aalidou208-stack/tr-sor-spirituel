@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import {
@@ -99,7 +99,7 @@ export async function loginAction(formData: FormData): Promise<void> {
     .update(admins)
     .set({ lastLoginAt: new Date() })
     .where(eq(admins.id, admin.id));
-  await setSessionCookie(admin.id);
+  await setSessionCookie(admin.id, admin.passwordHash);
   revalidatePath("/admin");
   redirect("/admin");
 }
@@ -134,6 +134,7 @@ export async function savePreacherAction(formData: FormData): Promise<void> {
     if (id) await db.update(preachers).set(values).where(eq(preachers.id, id));
     else await db.insert(preachers).values(values);
   } catch (e) {
+    unstable_rethrow(e);
     fail("/admin/predicateurs", `Enregistrement impossible : ${(e as Error).message}`);
   }
   revalidateAll();
@@ -148,6 +149,7 @@ export async function deletePreacherAction(formData: FormData): Promise<void> {
     await db.update(sermons).set({ preacherId: null }).where(eq(sermons.preacherId, id));
     await db.delete(preachers).where(eq(preachers.id, id));
   } catch (e) {
+    unstable_rethrow(e);
     fail("/admin/predicateurs", `Suppression impossible : ${(e as Error).message}`);
   }
   revalidateAll();
@@ -186,6 +188,7 @@ export async function saveSermonAction(formData: FormData): Promise<void> {
     if (id) await db.update(sermons).set(values).where(eq(sermons.id, id));
     else await db.insert(sermons).values(values);
   } catch (e) {
+    unstable_rethrow(e);
     fail("/admin/preches", `Enregistrement impossible : ${(e as Error).message}`);
   }
   revalidateAll();
@@ -202,6 +205,7 @@ export async function deleteSermonAction(formData: FormData): Promise<void> {
       .where(and(eq(comments.targetType, "sermon"), eq(comments.targetId, id)));
     await db.delete(sermons).where(eq(sermons.id, id));
   } catch (e) {
+    unstable_rethrow(e);
     fail("/admin/preches", `Suppression impossible : ${(e as Error).message}`);
   }
   revalidateAll();
@@ -239,6 +243,7 @@ export async function saveArticleAction(formData: FormData): Promise<void> {
     if (id) await db.update(articles).set(values).where(eq(articles.id, id));
     else await db.insert(articles).values(values);
   } catch (e) {
+    unstable_rethrow(e);
     fail("/admin/contenus", `Enregistrement impossible : ${(e as Error).message}`);
   }
   revalidateAll();
@@ -253,6 +258,7 @@ export async function deleteArticleAction(formData: FormData): Promise<void> {
     await db.delete(media).where(eq(media.articleId, id));
     await db.delete(articles).where(eq(articles.id, id));
   } catch (e) {
+    unstable_rethrow(e);
     fail("/admin/contenus", `Suppression impossible : ${(e as Error).message}`);
   }
   revalidateAll();
@@ -280,6 +286,7 @@ export async function saveBannerAction(formData: FormData): Promise<void> {
       })
       .where(eq(banners.key, key));
   } catch (e) {
+    unstable_rethrow(e);
     fail("/admin/bannieres", `Enregistrement impossible : ${(e as Error).message}`);
   }
   revalidateAll();
@@ -307,6 +314,7 @@ export async function addBannerSlideAction(formData: FormData): Promise<void> {
       sortOrder: (last[0]?.n ?? -1) + 1,
     });
   } catch (e) {
+    unstable_rethrow(e);
     fail("/admin/bannieres", `Ajout impossible : ${(e as Error).message}`);
   }
   revalidateAll();
@@ -319,6 +327,7 @@ export async function deleteBannerSlideAction(formData: FormData): Promise<void>
   try {
     await db.delete(bannerSlides).where(eq(bannerSlides.id, id));
   } catch (e) {
+    unstable_rethrow(e);
     fail("/admin/bannieres", `Suppression impossible : ${(e as Error).message}`);
   }
   revalidateAll();
@@ -349,6 +358,7 @@ export async function moveBannerSlideAction(formData: FormData): Promise<void> {
       .set({ sortOrder: slide.sortOrder })
       .where(eq(bannerSlides.id, swap.id));
   } catch (e) {
+    unstable_rethrow(e);
     fail("/admin/bannieres", `Déplacement impossible : ${(e as Error).message}`);
   }
   revalidateAll();
@@ -380,6 +390,7 @@ export async function addMediaAction(formData: FormData): Promise<void> {
       sortOrder: (last[0]?.n ?? -1) + 1,
     });
   } catch (e) {
+    unstable_rethrow(e);
     fail("/admin/medias", `Ajout impossible : ${(e as Error).message}`);
   }
   revalidateAll();
@@ -392,6 +403,7 @@ export async function deleteMediaAction(formData: FormData): Promise<void> {
   try {
     await db.delete(media).where(eq(media.id, id));
   } catch (e) {
+    unstable_rethrow(e);
     fail("/admin/medias", `Suppression impossible : ${(e as Error).message}`);
   }
   revalidateAll();
@@ -408,6 +420,7 @@ export async function moveMediaAction(formData: FormData): Promise<void> {
     const siblings = await db
       .select()
       .from(media)
+      .where(eq(media.section, item.section!))
       .orderBy(media.sortOrder, media.id);
     const idx = siblings.findIndex((m) => m.id === id);
     const swap = siblings[idx + dir];
@@ -415,6 +428,7 @@ export async function moveMediaAction(formData: FormData): Promise<void> {
     await db.update(media).set({ sortOrder: swap.sortOrder }).where(eq(media.id, item.id));
     await db.update(media).set({ sortOrder: item.sortOrder }).where(eq(media.id, swap.id));
   } catch (e) {
+    unstable_rethrow(e);
     fail("/admin/medias", `Déplacement impossible : ${(e as Error).message}`);
   }
   revalidateAll();
@@ -444,6 +458,7 @@ export async function submitContactAction(formData: FormData): Promise<void> {
       body: body.slice(0, 5000),
     });
   } catch (e) {
+    unstable_rethrow(e);
     fail("/contact", `Envoi impossible : ${(e as Error).message}`);
   }
   revalidatePath("/contact");
@@ -475,6 +490,7 @@ export async function submitCommentAction(formData: FormData): Promise<void> {
       status: "pending",
     });
   } catch (e) {
+    unstable_rethrow(e);
     fail(back, `Envoi impossible : ${(e as Error).message}`);
   }
   revalidatePath(back);
@@ -496,6 +512,7 @@ export async function moderateCommentAction(formData: FormData): Promise<void> {
         .set({ status: action === "approve" ? "approved" : "pending" })
         .where(eq(comments.id, id));
   } catch (e) {
+    unstable_rethrow(e);
     fail("/admin/commentaires", `Opération impossible : ${(e as Error).message}`);
   }
   revalidateAll();
@@ -513,6 +530,7 @@ export async function toggleMessageAction(formData: FormData): Promise<void> {
       if (m) await db.update(messages).set({ read: !m.read }).where(eq(messages.id, id));
     }
   } catch (e) {
+    unstable_rethrow(e);
     fail("/admin/messages", `Opération impossible : ${(e as Error).message}`);
   }
   revalidatePath("/admin/messages");
@@ -547,6 +565,7 @@ export async function saveSettingsAction(formData: FormData): Promise<void> {
         .onConflictDoUpdate({ target: settings.key, set: { value } });
     }
   } catch (e) {
+    unstable_rethrow(e);
     fail("/admin/parametres", `Enregistrement impossible : ${(e as Error).message}`);
   }
   revalidateAll();
@@ -573,6 +592,7 @@ export async function createAdminAction(formData: FormData): Promise<void> {
       active: true,
     });
   } catch (e) {
+    unstable_rethrow(e);
     fail("/admin/parametres", `Création impossible : ${(e as Error).message}`);
   }
   revalidatePath("/admin/parametres");
@@ -587,6 +607,7 @@ export async function deleteAdminAction(formData: FormData): Promise<void> {
   try {
     await db.delete(admins).where(eq(admins.id, id));
   } catch (e) {
+    unstable_rethrow(e);
     fail("/admin/parametres", `Suppression impossible : ${(e as Error).message}`);
   }
   revalidatePath("/admin/parametres");
@@ -603,11 +624,12 @@ export async function changePasswordAction(formData: FormData): Promise<void> {
   }
   if (next.length < 10) fail("/admin/parametres", "Le nouveau mot de passe doit contenir au moins 10 caractères.");
   try {
-    await db
-      .update(admins)
-      .set({ passwordHash: hashPassword(next) })
-      .where(eq(admins.id, current.id));
+    const passwordHash = hashPassword(next);
+    await db.update(admins).set({ passwordHash }).where(eq(admins.id, current.id));
+    // les autres sessions sont fermées, celle-ci est renouvelée
+    await setSessionCookie(current.id, passwordHash);
   } catch (e) {
+    unstable_rethrow(e);
     fail("/admin/parametres", `Mise à jour impossible : ${(e as Error).message}`);
   }
   ok("/admin/parametres", "mdp-change");

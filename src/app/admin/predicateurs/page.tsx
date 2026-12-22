@@ -1,3 +1,4 @@
+import { BoutonConfirmer } from "@/components/admin/BoutonConfirmer";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Pencil, Plus, Trash2 } from "lucide-react";
@@ -82,12 +83,12 @@ export default async function AdminPreachersPage({
                       </Link>
                       <form action={deletePreacherAction}>
                         <input type="hidden" name="id" value={p.id} />
-                        <button
+                        <BoutonConfirmer message="Supprimer définitivement ce prédicateur ?"
                           type="submit"
                           className="inline-flex items-center gap-1.5 rounded-full border border-sand-300 px-3 py-1.5 text-[0.7rem] text-red-700 transition-colors hover:border-red-400 hover:bg-red-50"
                         >
                           <Trash2 className="h-3 w-3" aria-hidden /> Supprimer
-                        </button>
+                        </BoutonConfirmer>
                       </form>
                     </div>
                   </td>

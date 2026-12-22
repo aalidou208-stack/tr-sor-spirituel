@@ -16,29 +16,33 @@ function sign(payload: string): string {
   return createHmac("sha256", secret()).update(payload).digest("base64url");
 }
 
-export function createSessionToken(adminId: number): string {
+// La signature dépend du mot de passe : le changer ferme toutes les sessions.
+export function createSessionToken(adminId: number, passwordHash: string): string {
   const expires = Math.floor(Date.now() / 1000) + MAX_AGE;
   const payload = `${adminId}.${expires}`;
-  return `${payload}.${sign(payload)}`;
+  return `${payload}.${sign(`${payload}.${passwordHash}`)}`;
+}
+
+function validSignature(token: string, passwordHash: string): boolean {
+  const [id, expires, sig] = token.split(".");
+  const a = Buffer.from(sig);
+  const b = Buffer.from(sign(`${id}.${expires}.${passwordHash}`));
+  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 export function readSessionToken(token: string | undefined): number | null {
   if (!token) return null;
   const parts = token.split(".");
   if (parts.length !== 3) return null;
-  const [id, expires, sig] = parts;
-  const expected = sign(`${id}.${expires}`);
-  const a = Buffer.from(sig);
-  const b = Buffer.from(expected);
-  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  const [id, expires] = parts;
   if (Number(expires) * 1000 < Date.now()) return null;
   const numeric = Number(id);
   return Number.isFinite(numeric) ? numeric : null;
 }
 
-export async function setSessionCookie(adminId: number) {
+export async function setSessionCookie(adminId: number, passwordHash: string) {
   const store = await cookies();
-  store.set(COOKIE_NAME, createSessionToken(adminId), {
+  store.set(COOKIE_NAME, createSessionToken(adminId, passwordHash), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
@@ -55,14 +59,15 @@ export async function clearSessionCookie() {
 /** Administrateur connecté ou null. */
 export async function getCurrentAdmin(): Promise<Admin | null> {
   const store = await cookies();
-  const id = readSessionToken(store.get(COOKIE_NAME)?.value);
-  if (!id) return null;
+  const token = store.get(COOKIE_NAME)?.value;
+  const id = readSessionToken(token);
+  if (!token || !id) return null;
   const [row] = await db
     .select()
     .from(admins)
     .where(and(eq(admins.id, id), eq(admins.active, true)))
     .limit(1);
-  return row ?? null;
+  return row && validSignature(token, row.passwordHash) ? row : null;
 }
 
 export async function requireAdmin(): Promise<Admin> {

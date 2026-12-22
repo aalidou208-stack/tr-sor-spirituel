@@ -1,3 +1,4 @@
+import { BoutonConfirmer } from "@/components/admin/BoutonConfirmer";
 import type { Metadata } from "next";
 import { KeyRound, ShieldCheck, Trash2, UserPlus } from "lucide-react";
 import { Shell } from "@/components/admin/Shell";
@@ -139,13 +140,13 @@ export default async function AdminSettingsPage({
                   {isSuper && a.id !== admin.id && (
                     <form action={deleteAdminAction}>
                       <input type="hidden" name="id" value={a.id} />
-                      <button
+                      <BoutonConfirmer message="Supprimer définitivement ce compte administrateur ?"
                         type="submit"
                         aria-label="Supprimer ce compte"
                         className="flex h-9 w-9 items-center justify-center rounded-full border border-sand-300 text-red-700 transition-colors hover:border-red-400 hover:bg-red-50"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                      </BoutonConfirmer>
                     </form>
                   )}
                 </li>

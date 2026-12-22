@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 async function load(slug: string) {
   const sermon = await getSermon(slug);
   if (!sermon) return null;
-  if (sermon.status !== "published") return null;
+  if (sermon.status === "draft") return null;
   if (sermon.publishedAt && sermon.publishedAt.getTime() > Date.now()) return null;
   return sermon;
 }

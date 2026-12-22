@@ -1,3 +1,4 @@
+import { BoutonConfirmer } from "@/components/admin/BoutonConfirmer";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, Trash2, Undo2 } from "lucide-react";
@@ -60,12 +61,12 @@ export default async function AdminCommentsPage({
           <form action={moderateCommentAction}>
             <input type="hidden" name="id" value={c.id} />
             <input type="hidden" name="action" value="delete" />
-            <button
+            <BoutonConfirmer message="Supprimer définitivement ce commentaire ?"
               type="submit"
               className="eyebrow inline-flex items-center gap-1.5 rounded-full border border-sand-300 px-4 py-2 text-[0.55rem] text-red-700 hover:border-red-400 hover:bg-red-50"
             >
               <Trash2 className="h-3 w-3" aria-hidden /> Supprimer
-            </button>
+            </BoutonConfirmer>
           </form>
         </div>
       </div>

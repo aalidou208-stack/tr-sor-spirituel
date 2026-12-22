@@ -24,6 +24,9 @@ import {
   settings,
 } from "@/db/schema";
 
+// « Programmé » devient visible à sa date (filtrée par publishedAt)
+const VISIBLES = ["published", "scheduled"];
+
 export const SERMONS_PER_PAGE = 9;
 export const ARTICLES_PER_PAGE = 6;
 
@@ -101,7 +104,7 @@ export async function listPreachers(onlyActive = true): Promise<PreacherWithCoun
       sermons,
       and(
         eq(sermons.preacherId, preachers.id),
-        eq(sermons.status, "published"),
+        inArray(sermons.status, VISIBLES),
         lte(sermons.publishedAt, new Date())
       )
     )
@@ -151,7 +154,7 @@ export type SermonRow = {
 };
 
 function sermonConditions(f: SermonFilters): SQL[] {
-  const cond: SQL[] = [eq(sermons.status, "published")];
+  const cond: SQL[] = [inArray(sermons.status, VISIBLES)];
   cond.push(lte(sermons.publishedAt, new Date()));
   if (f.preacherId) cond.push(eq(sermons.preacherId, f.preacherId));
   if (f.category) cond.push(eq(sermons.category, f.category));
@@ -213,7 +216,7 @@ export async function listSermons(f: SermonFilters = {}) {
   const categories = await db
     .selectDistinct({ category: sermons.category })
     .from(sermons)
-    .where(and(eq(sermons.status, "published"), lte(sermons.publishedAt, new Date())))
+    .where(and(inArray(sermons.status, VISIBLES), lte(sermons.publishedAt, new Date())))
     .orderBy(sermons.category);
 
   return {
@@ -280,7 +283,7 @@ export async function relatedSermons(
     .leftJoin(preachers, eq(preachers.id, sermons.preacherId))
     .where(
       and(
-        eq(sermons.status, "published"),
+        inArray(sermons.status, VISIBLES),
         lte(sermons.publishedAt, new Date()),
         or(eq(sermons.preacherId, sermon.preacherId ?? -1), eq(sermons.category, sermon.category ?? ""))
       )
@@ -310,7 +313,7 @@ export type ArticleFilters = {
 
 export async function listArticles(f: ArticleFilters = {}) {
   const page = Math.max(1, f.page ?? 1);
-  const cond: SQL[] = [eq(articles.status, "published"), lte(articles.publishedAt, new Date())];
+  const cond: SQL[] = [inArray(articles.status, VISIBLES), lte(articles.publishedAt, new Date())];
   if (f.section) cond.push(eq(articles.section, f.section));
   if (f.category) cond.push(eq(articles.category, f.category));
   if (f.q) {
@@ -332,7 +335,7 @@ export async function listArticles(f: ArticleFilters = {}) {
   const cats = await db
     .selectDistinct({ category: articles.category })
     .from(articles)
-    .where(f.section ? and(eq(articles.section, f.section), eq(articles.status, "published")) : eq(articles.status, "published"))
+    .where(and(f.section ? eq(articles.section, f.section) : undefined, inArray(articles.status, VISIBLES), lte(articles.publishedAt, new Date())))
     .orderBy(articles.category);
 
   return {
@@ -356,7 +359,7 @@ export async function relatedArticles(section: string, excludeId: number, limit 
     .where(
       and(
         eq(articles.section, section),
-        eq(articles.status, "published"),
+        inArray(articles.status, VISIBLES),
         lte(articles.publishedAt, new Date())
       )
     )
@@ -435,7 +438,7 @@ export async function globalSearch(q: string) {
       .leftJoin(preachers, eq(preachers.id, sermons.preacherId))
       .where(
         and(
-          eq(sermons.status, "published"),
+          inArray(sermons.status, VISIBLES),
           lte(sermons.publishedAt, new Date()),
           or(ilike(sermons.title, like), ilike(sermons.summary, like), ilike(preachers.fullName, like))
         )
@@ -456,7 +459,7 @@ export async function globalSearch(q: string) {
       .from(articles)
       .where(
         and(
-          eq(articles.status, "published"),
+          inArray(articles.status, VISIBLES),
           lte(articles.publishedAt, new Date()),
           or(ilike(articles.title, like), ilike(articles.excerpt, like))
         )

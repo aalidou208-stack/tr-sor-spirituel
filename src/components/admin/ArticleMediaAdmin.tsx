@@ -1,3 +1,4 @@
+import { BoutonConfirmer } from "@/components/admin/BoutonConfirmer";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { media } from "@/db/schema";
@@ -62,9 +63,9 @@ export async function ArticleMediaAdmin({ articleId }: { articleId: number }) {
               <form action={deleteArticleMediaAction}>
                 <input type="hidden" name="id" value={m.id} />
                 <input type="hidden" name="articleId" value={articleId} />
-                <button type="submit" className="text-xs text-red-700">
+                <BoutonConfirmer message="Supprimer définitivement ce fichier ?" type="submit" className="text-xs text-red-700">
                   Supprimer
-                </button>
+                </BoutonConfirmer>
               </form>
             </li>
           ))}

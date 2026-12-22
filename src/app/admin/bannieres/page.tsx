@@ -1,3 +1,4 @@
+import { BoutonConfirmer } from "@/components/admin/BoutonConfirmer";
 import { DriveUploadField } from "@/components/admin/DriveUploadField";
 import type { Metadata } from "next";
 import { ArrowDown, ArrowUp, ImagePlus, Trash2 } from "lucide-react";
@@ -175,13 +176,13 @@ export default async function AdminBannersPage({
                         </form>
                         <form action={deleteBannerSlideAction}>
                           <input type="hidden" name="id" value={s.id} />
-                          <button
+                          <BoutonConfirmer message="Supprimer définitivement cette image ?"
                             type="submit"
                             aria-label="Supprimer l'image"
                             className="flex h-8 w-8 items-center justify-center rounded-full border border-sand-300 text-red-700 transition-colors hover:border-red-400 hover:bg-red-50"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
-                          </button>
+                          </BoutonConfirmer>
                         </form>
                       </span>
                     </li>

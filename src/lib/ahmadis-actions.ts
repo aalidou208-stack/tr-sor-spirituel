@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { loginAttempts, recensement } from "@/db/schema";
-import { getCurrentAdmin, isSuperAdmin } from "@/lib/auth";
+import { getCurrentAdmin, isFormFlooded, isSuperAdmin } from "@/lib/auth";
 import { numero, preparerTable } from "@/lib/ahmadis";
 
 export async function inscrireAction(formData: FormData): Promise<{ ok: boolean; erreur?: string; numero?: string }> {
@@ -39,6 +39,9 @@ export async function inscrireAction(formData: FormData): Promise<{ ok: boolean;
       .from(recensement)
       .where(and(eq(recensement.whatsapp, v.whatsapp), eq(recensement.firstName, v.firstName), eq(recensement.lastName, v.lastName)))
       .limit(1);
+    if (!deja.length && (await isFormFlooded("recensement", 20))) {
+      return { ok: false, erreur: "Trop d'inscriptions. Réessayez dans quelques minutes." };
+    }
     const [fiche] = deja.length ? deja : await db.insert(recensement).values(v).returning({ id: recensement.id });
     return { ok: true, numero: numero(fiche.id) };
   } catch {
@@ -73,7 +76,7 @@ export async function retrouverAction(saisie: string): Promise<{ ok: boolean; er
       .where(
         ident
           ? eq(recensement.id, Number(ident[1]))
-          : sql`right(regexp_replace(${recensement.whatsapp}, '[^0-9]', '', 'g'), ${chiffres.length}::int) = ${chiffres}`
+          : sql`regexp_replace(regexp_replace(${recensement.whatsapp}, '[^0-9]', '', 'g'), '^00', '') in (${chiffres}, ${chiffres.length === 8 ? "226" + chiffres : chiffres})`
       )
       .limit(1);
     await db.insert(loginAttempts).values({ email: "recensement", ip, success: Boolean(fiche) });
