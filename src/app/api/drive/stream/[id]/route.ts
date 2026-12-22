@@ -2,6 +2,7 @@ import { db } from "@/db";
 import { driveAccounts, media, sermons } from "@/db/schema";
 import { like, or } from "drizzle-orm";
 import { getAccessToken } from "@/lib/drive-token";
+import { adresseRelais } from "@/lib/relais";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -37,6 +38,10 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     .limit(1);
   const [piece] = preche ? [preche] : await db.select({ id: media.id }).from(media).where(like(media.url, motif)).limit(1);
   if (!piece) return new Response("Fichier introuvable", { status: 404 });
+
+  // Relais Cloudflare actif : l'audio ne passe plus par Vercel.
+  const relais = adresseRelais(id);
+  if (relais) return new Response(null, { status: 302, headers: { location: relais, "cache-control": "no-store" } });
 
   const accounts = await db.select().from(driveAccounts);
   const range = req.headers.get("range");
