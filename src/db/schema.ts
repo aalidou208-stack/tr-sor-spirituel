@@ -208,3 +208,19 @@ export const driveAccounts = pgTable("drive_accounts", {
   refreshToken: text("refresh_token").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+/* Recensement (registre confidentiel) */
+export const recensement = pgTable("recensement", {
+  id: serial("id").primaryKey(),
+  lastName: varchar("last_name", { length: 120 }).notNull(),
+  firstName: varchar("first_name", { length: 160 }).notNull(),
+  birthDate: varchar("birth_date", { length: 10 }).notNull(),
+  sex: varchar("sex", { length: 1 }).notNull(),
+  country: varchar("country", { length: 100 }).notNull(),
+  region: varchar("region", { length: 160 }).notNull(),
+  jamaat: varchar("jamaat", { length: 160 }).notNull(),
+  whatsapp: varchar("whatsapp", { length: 30 }).notNull(),
+  missionary: varchar("missionary", { length: 200 }),
+  story: text("story"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});

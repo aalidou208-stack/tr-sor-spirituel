@@ -1,4 +1,5 @@
 ﻿import type { ReactNode } from "react";
+import { QuestionAhmadi } from "@/components/site/QuestionAhmadi";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { getSettings } from "@/lib/queries";
@@ -15,7 +16,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       </a>
       <Header settings={settings} />
       <main id="contenu" className="flex-1">
-        {children}
+        {children}<QuestionAhmadi />
       </main>
       <Footer settings={settings} />
     </div>
