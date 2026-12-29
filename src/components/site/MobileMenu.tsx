@@ -4,7 +4,7 @@ import { useEffect, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Search, X } from "lucide-react";
+import { Download, Menu, Search, X } from "lucide-react";
 import { NAV } from "@/components/site/Header";
 
 const EXTRA = [
@@ -87,6 +87,18 @@ export function MobileMenu({ settings }: { settings: Record<string, string> }) {
                 </li>
               ))}
             </ul>
+
+            <div className="mt-6">
+              <a
+                href="/TRESOR-SPIRITUEL.apk"
+                download="TRESOR-SPIRITUEL.apk"
+                onClick={() => setOpen(false)}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-gold-500"
+              >
+                <Download className="h-4 w-4" aria-hidden />
+                Télécharger l&apos;application Android (hors-ligne)
+              </a>
+            </div>
 
             {settings.site_tagline && (
               <p className="mt-6 max-w-sm text-sm leading-relaxed text-forest-100/70">

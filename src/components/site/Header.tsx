@@ -1,5 +1,5 @@
-﻿import Link from "next/link";
-import { Search } from "lucide-react";
+import Link from "next/link";
+import { Download, Search } from "lucide-react";
 import { Logo } from "@/components/site/Logo";
 import { MobileMenu } from "@/components/site/MobileMenu";
 
@@ -21,18 +21,26 @@ export function Header({ settings }: { settings: Record<string, string> }) {
           <p className="eyebrow truncate text-[0.6rem] text-gold-300">
             Le savoir spirituel à la portée de tous
           </p>
-          <div className="hidden items-center gap-5 text-[0.7rem] tracking-wide sm:flex">
+          <div className="flex items-center gap-4 text-[0.7rem] tracking-wide">
+            <a
+              href="/TRESOR-SPIRITUEL.apk"
+              download="TRESOR-SPIRITUEL.apk"
+              className="inline-flex items-center gap-1.5 rounded-full bg-gold-600/20 px-2.5 py-1 text-gold-300 transition-colors hover:bg-gold-600 hover:text-white"
+            >
+              <Download className="h-3 w-3" aria-hidden />
+              <span>App Android</span>
+            </a>
             {email && (
-              <a href={`mailto:${email}`} className="hover:text-gold-300">
+              <a href={`mailto:${email}`} className="hidden hover:text-gold-300 sm:inline">
                 {email}
               </a>
             )}
-            <Link href="/contact" className="hover:text-gold-300">
+            <Link href="/contact" className="hidden hover:text-gold-300 sm:inline">
               Contact
             </Link>
             <Link
               href="/admin"
-              className="border-l border-forest-700 pl-5 text-gold-300 hover:text-white"
+              className="hidden border-l border-forest-700 pl-4 text-gold-300 hover:text-white sm:inline"
             >
               Administration
             </Link>

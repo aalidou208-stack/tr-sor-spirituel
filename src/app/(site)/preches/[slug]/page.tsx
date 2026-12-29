@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarDays, Eye, Headphones, MapPin, Play, User } from "lucide-react";
@@ -23,13 +23,19 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const sermon = await load(slug);
   if (!sermon) return { title: "Prêche introuvable" };
+  const desc =
+    sermon.summary ||
+    `${sermon.title}${sermon.preacherName ? ` — par ${sermon.preacherName}` : ""}${sermon.category ? ` (${sermon.category})` : ""} sur TRESORSPIRITUEL.`;
   return {
     title: sermon.title,
-    description: sermon.summary || undefined,
+    description: desc,
+    alternates: {
+      canonical: `/preches/${sermon.slug}`,
+    },
     openGraph: {
       title: sermon.title,
-      description: sermon.summary || undefined,
-      images: sermon.coverUrl ? [sermon.coverUrl] : undefined,
+      description: desc,
+      images: sermon.coverUrl ? [sermon.coverUrl] : ["/og-image.jpg"],
       type: "article",
     },
   };
@@ -47,9 +53,45 @@ export default async function SermonPage({ params }: { params: Promise<{ slug: s
   await incrementViews(sermon.id);
 
   const isAudio = sermon.type === "audio";
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL || "https://tr-sor-spirituel.vercel.app"
+  ).replace(/\/$/, "");
+  const pageUrl = `${siteUrl}/preches/${sermon.slug}`;
+  const sermonJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": isAudio ? "AudioObject" : "VideoObject",
+        name: sermon.title,
+        description:
+          sermon.summary ||
+          `${sermon.title}${sermon.preacherName ? ` par ${sermon.preacherName}` : ""}`,
+        url: pageUrl,
+        thumbnailUrl: sermon.coverUrl || `${siteUrl}/og-image.jpg`,
+        inLanguage: "fr",
+        ...(sermon.publishedAt ? { uploadDate: sermon.publishedAt.toISOString() } : {}),
+        ...(sermon.preacherName
+          ? { author: { "@type": "Person", name: sermon.preacherName } }
+          : {}),
+        publisher: { "@type": "Organization", name: "TRESORSPIRITUEL", url: siteUrl },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Accueil", item: siteUrl },
+          { "@type": "ListItem", position: 2, name: "Prêches", item: `${siteUrl}/preches` },
+          { "@type": "ListItem", position: 3, name: sermon.title, item: pageUrl },
+        ],
+      },
+    ],
+  };
 
   return (
     <article>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(sermonJsonLd) }}
+      />
       <header className="bg-forest-900">
         <div className="mx-auto max-w-none px-4 pb-8 pt-8 sm:px-6 lg:pb-10 lg:pt-12">
           <nav aria-label="Fil d'Ariane" className="flex flex-wrap items-center gap-2 text-[0.72rem] text-forest-100/75">
