@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, CalendarClock, Landmark, Users } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarClock, Download, Landmark, Users } from "lucide-react";
 import { Banner } from "@/components/site/Banner";
-import { InstallAppButton } from "@/components/site/PwaProvider";
 import {
   ArticleCard,
   PreacherCard,
@@ -284,19 +283,35 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <section className="mx-auto mt-16 max-w-none px-4 sm:px-6 lg:mt-24">
         <div className="grid gap-px overflow-hidden rounded-sm border border-sand-200 bg-sand-200 sm:grid-cols-3">
           {[
-            { icon: <BookOpen className="h-4 w-4" />, t: "Recherche globale", d: "Retrouvez un prêche, un article ou un prédicateur en une saisie.", href: "/recherche", cta: "Ouvrir" },
-            { icon: <CalendarClock className="h-4 w-4" />, t: "Écoute hors-ligne", d: "Enregistrez vos prêches préférés pour les écouter partout, même sans connexion.", href: "/hors-ligne", cta: "Mes audios hors-ligne" },
-          ].map((f) => (
-            <Link key={f.t} href={f.href} className="group bg-white p-6 transition-colors hover:bg-sand-100">
-              <span className="text-gold-600">{f.icon}</span>
-              <h3 className="mt-3 font-display text-xl font-semibold text-forest-800">{f.t}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-ink-500">{f.d}</p>
-              <span className="eyebrow mt-4 inline-flex items-center gap-1.5 text-[0.58rem] text-forest-700 group-hover:text-gold-700">
-                {f.cta} <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
-              </span>
-            </Link>
-          ))}
-          <InstallAppButton variant="card" />
+            { icon: <BookOpen className="h-4 w-4" />, t: "Recherche globale", d: "Retrouvez un prêche, un article ou un prédicateur en une saisie.", href: "/recherche", cta: "Ouvrir", download: false },
+            { icon: <CalendarClock className="h-4 w-4" />, t: "Contenus datés", d: "Chaque publication indique sa date, son thème et son origine.", href: "/preches", cta: "Ouvrir", download: false },
+            { icon: <Download className="h-4 w-4" />, t: "Application Android (hors-ligne)", d: "Installez l'application mobile (559 Ko) pour consulter le catalogue et écouter vos prêches téléchargés même sans connexion.", href: "/TRESOR-SPIRITUEL.apk", cta: "Télécharger l'APK", download: true },
+          ].map((f) =>
+            f.download ? (
+              <a
+                key={f.t}
+                href={f.href}
+                download="TRESOR-SPIRITUEL.apk"
+                className="group bg-forest-900 p-6 text-white transition-colors hover:bg-forest-800"
+              >
+                <span className="text-gold-300">{f.icon}</span>
+                <h3 className="mt-3 font-display text-xl font-semibold text-white">{f.t}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-forest-100/80">{f.d}</p>
+                <span className="eyebrow mt-4 inline-flex items-center gap-1.5 text-[0.58rem] text-gold-300 group-hover:text-white">
+                  {f.cta} <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
+                </span>
+              </a>
+            ) : (
+              <Link key={f.t} href={f.href} className="group bg-white p-6 transition-colors hover:bg-sand-100">
+                <span className="text-gold-600">{f.icon}</span>
+                <h3 className="mt-3 font-display text-xl font-semibold text-forest-800">{f.t}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-ink-500">{f.d}</p>
+                <span className="eyebrow mt-4 inline-flex items-center gap-1.5 text-[0.58rem] text-forest-700 group-hover:text-gold-700">
+                  {f.cta} <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
+                </span>
+              </Link>
+            )
+          )}
         </div>
       </section>
     </>
