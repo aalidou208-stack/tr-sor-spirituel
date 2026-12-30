@@ -89,6 +89,7 @@ export default async function AdminHome() {
           { href: "/admin/predicateurs/nouveau", label: "+ Nouveau prédicateur" },
           { href: "/admin/bannieres", label: "Gérer les bannières" },
           { href: "/admin/medias", label: "Ajouter un média" },
+          { href: "/admin/stockage", label: "Stockage Drive" },
           { href: "/admin/ahmadis", label: "Recensement des Ahmadis" },
         ].map((a) => (
           <Link

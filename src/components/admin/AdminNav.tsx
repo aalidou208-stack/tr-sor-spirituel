@@ -7,6 +7,7 @@ import {
   FileText,
   GalleryHorizontal,
   Gauge,
+  HardDrive,
   Image as ImageIcon,
   Inbox,
   MessageSquare,
@@ -25,6 +26,7 @@ const ITEMS = [
   { href: "/admin/messages", label: "Messages", icon: Inbox },
   { href: "/admin/commentaires", label: "Commentaires", icon: MessageSquare },
   { href: "/admin/ahmadis", label: "Recensement des Ahmadis", icon: Users },
+  { href: "/admin/stockage", label: "Stockage Drive", icon: HardDrive },
   { href: "/admin/parametres", label: "Paramètres", icon: Settings },
 ];
 

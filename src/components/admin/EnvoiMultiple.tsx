@@ -109,7 +109,12 @@ export function EnvoiMultiple({ predicateurs, existants }: {
       </label>
       {choisi && !choisi.photo && <p className="text-red-700">Ce prédicateur n’a pas de photo : les prêches seront sans image.</p>}
       <label className="block">
-        Compte Google Drive
+        <span className="flex items-center justify-between gap-2">
+          <span>Compte Google Drive</span>
+          <a href="/admin/stockage" className="text-xs text-forest-700 underline hover:text-gold-700">
+            + Ajouter / gérer les comptes
+          </a>
+        </span>
         <select className={champ} value={compte} disabled={occupe} onChange={(e) => setCompte(Number(e.target.value))}>
           {comptes.map((c) => <option key={c.id} value={c.id}>{c.email}</option>)}
         </select>

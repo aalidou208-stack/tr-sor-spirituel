@@ -197,6 +197,12 @@ export function DriveUploadField({
               <UploadCloud className="h-3.5 w-3.5" aria-hidden />
               {busy ? "Envoi en cours : " + progress + " %" : "Envoyer un fichier"}
             </button>
+            <a
+              href="/admin/stockage"
+              className="text-xs text-forest-700 underline hover:text-gold-700"
+            >
+              + Ajouter un compte
+            </a>
             <input
               ref={inputRef}
               type="file"
