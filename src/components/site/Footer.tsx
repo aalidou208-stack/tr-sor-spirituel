@@ -1,12 +1,14 @@
 import Link from "next/link";
-import { Download, Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 import { Mark } from "@/components/site/Logo";
+import { InstallAppButton } from "@/components/site/PwaProvider";
 
 const COLS = [
   {
     title: "Bibliothèque",
     links: [
       { href: "/preches", label: "Prêches" },
+      { href: "/hors-ligne", label: "Écoute hors-ligne" },
       { href: "/predicateurs", label: "Prédicateurs" },
       { href: "/recherche", label: "Recherche" },
       { href: "/actualites", label: "Actualités" },
@@ -46,14 +48,7 @@ export function Footer({ settings }: { settings: Record<string, string> }) {
             {settings.footer_note ||
               "Bibliothèque numérique des enseignements spirituels et de l'histoire de la communauté Ahmadiyya."}
           </p>
-          <a
-            href="/TRESOR-SPIRITUEL.apk"
-            download="TRESOR-SPIRITUEL.apk"
-            className="mt-5 inline-flex items-center gap-2 rounded-full border border-gold-500/50 bg-forest-800 px-4 py-2 text-xs font-semibold text-gold-300 transition-colors hover:border-gold-300 hover:bg-gold-600 hover:text-white"
-          >
-            <Download className="h-3.5 w-3.5" aria-hidden />
-            Télécharger l&apos;app Android (APK)
-          </a>
+          <InstallAppButton variant="footer" />
         </div>
 
         {COLS.map((col) => (

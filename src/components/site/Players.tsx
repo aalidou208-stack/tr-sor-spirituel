@@ -1,8 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FileText, Headphones, Pause, Play } from "lucide-react";
+import Link from "next/link";
+import { CheckCircle2, Download, FileText, Headphones, Pause, Play, Trash2 } from "lucide-react";
 import { youtubeId } from "@/lib/format";
+import {
+  formatBytes,
+  isAudioSaved,
+  isOfflineStorageSupported,
+  listOfflineAudio,
+  removeOfflineAudio,
+  saveAudioOffline,
+} from "@/lib/offline-audio";
 
 /** Identifiant d'un fichier Google Drive a partir de son lien. */
 function driveId(url?: string | null): string | null {
@@ -156,6 +165,32 @@ export function AudioPlayer({
   poster?: string | null;
 }) {
   const [driveFailed, setDriveFailed] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [savedSize, setSavedSize] = useState(0);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [offlineError, setOfflineError] = useState<string | null>(null);
+  const [supported, setSupported] = useState(false);
+
+  const drive = driveId(url);
+  const streamSrc = drive ? driveStream(drive) : url || "";
+
+  useEffect(() => {
+    setSupported(isOfflineStorageSupported());
+    if (!streamSrc) return;
+    let active = true;
+    isAudioSaved(streamSrc).then((yes) => {
+      if (!active) return;
+      setSaved(yes);
+      if (yes) {
+        const meta = listOfflineAudio().find((x) => x.streamUrl === streamSrc);
+        if (meta) setSavedSize(meta.sizeBytes);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [streamSrc]);
+
   if (!url) {
     return (
       <EmptyState
@@ -164,7 +199,6 @@ export function AudioPlayer({
       />
     );
   }
-  const drive = driveId(url);
   if (drive && driveFailed) {
     return (
       <div className="rounded-sm border border-sand-200 bg-white p-4 shadow-lift">
@@ -180,6 +214,35 @@ export function AudioPlayer({
       </div>
     );
   }
+
+  const handleSaveOffline = async () => {
+    setOfflineError(null);
+    setProgress(1);
+    try {
+      const res = await saveAudioOffline(
+        {
+          streamUrl: streamSrc,
+          title,
+          pageUrl: typeof window !== "undefined" ? window.location.pathname : "/preches",
+          poster: imageSrc(poster) || undefined,
+        },
+        (pct) => setProgress(pct)
+      );
+      setSaved(true);
+      setSavedSize(res.sizeBytes);
+    } catch (e) {
+      setOfflineError(e instanceof Error ? e.message : "Enregistrement impossible.");
+    } finally {
+      setProgress(null);
+    }
+  };
+
+  const handleRemoveOffline = async () => {
+    await removeOfflineAudio(streamSrc);
+    setSaved(false);
+    setSavedSize(0);
+  };
+
   return (
     <div className="rounded-sm border border-sand-200 bg-white p-4 shadow-lift">
       <Cover url={poster} title={title} />
@@ -188,11 +251,72 @@ export function AudioPlayer({
         controls
         preload="metadata"
         className="w-full"
-        src={drive ? driveStream(drive) : url}
+        src={streamSrc}
         onError={drive ? () => setDriveFailed(true) : undefined}
       >
         Votre navigateur ne prend pas en charge la lecture audio.
       </audio>
+
+      {supported && streamSrc.startsWith("/api/drive/stream/") && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-sand-200 pt-3 text-xs">
+          {progress !== null ? (
+            <div className="flex w-full items-center gap-3">
+              <span className="font-medium text-forest-800">
+                Enregistrement hors-ligne… {progress}%
+              </span>
+              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-sand-200">
+                <div
+                  className="h-full bg-gold-600 transition-all"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+            </div>
+          ) : saved ? (
+            <>
+              <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700">
+                <CheckCircle2 className="h-4 w-4" aria-hidden />
+                Disponible hors-ligne{savedSize ? ` (${formatBytes(savedSize)})` : ""}
+              </span>
+              <div className="flex items-center gap-3">
+                <Link
+                  href="/hors-ligne"
+                  className="font-medium text-forest-700 underline underline-offset-4 hover:text-gold-700"
+                >
+                  Mes audios hors-ligne
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleRemoveOffline}
+                  className="inline-flex items-center gap-1 text-red-700 hover:underline"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                  Supprimer
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={handleSaveOffline}
+                className="inline-flex items-center gap-1.5 rounded-full border border-forest-700 px-3.5 py-1.5 font-semibold text-forest-800 transition-colors hover:bg-forest-800 hover:text-white"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden />
+                Enregistrer pour écoute hors-ligne
+              </button>
+              <Link
+                href="/hors-ligne"
+                className="text-ink-500 underline-offset-4 hover:text-forest-800 hover:underline"
+              >
+                Voir mes audios hors-ligne
+              </Link>
+            </>
+          )}
+          {offlineError && (
+            <p className="w-full text-xs text-red-700">{offlineError}</p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

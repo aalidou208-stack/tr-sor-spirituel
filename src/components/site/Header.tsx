@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { Download, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { Logo } from "@/components/site/Logo";
 import { MobileMenu } from "@/components/site/MobileMenu";
+import { InstallAppButton } from "@/components/site/PwaProvider";
 
 export const NAV = [
   { href: "/preches", label: "Prêches" },
@@ -22,14 +23,10 @@ export function Header({ settings }: { settings: Record<string, string> }) {
             Le savoir spirituel à la portée de tous
           </p>
           <div className="flex items-center gap-4 text-[0.7rem] tracking-wide">
-            <a
-              href="/TRESOR-SPIRITUEL.apk"
-              download="TRESOR-SPIRITUEL.apk"
-              className="inline-flex items-center gap-1.5 rounded-full bg-gold-600/20 px-2.5 py-1 text-gold-300 transition-colors hover:bg-gold-600 hover:text-white"
-            >
-              <Download className="h-3 w-3" aria-hidden />
-              <span>App Android</span>
-            </a>
+            <InstallAppButton variant="topbar" />
+            <Link href="/hors-ligne" className="hidden hover:text-gold-300 sm:inline">
+              Hors-ligne
+            </Link>
             {email && (
               <a href={`mailto:${email}`} className="hidden hover:text-gold-300 sm:inline">
                 {email}

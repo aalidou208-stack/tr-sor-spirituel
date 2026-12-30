@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { PwaProvider } from "@/components/site/PwaProvider";
 import "./globals.css";
 
 const SITE_URL = (
@@ -105,7 +106,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="min-h-screen antialiased">
+        <PwaProvider>{children}</PwaProvider>
+      </body>
     </html>
   );
 }
